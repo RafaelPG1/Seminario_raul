@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visualizador Union-Find</title>
+<link rel="stylesheet" href="css/fontes.css">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header>
+  <div><h1>Union<span>-</span>Find</h1><div class="sub">Visualizador interativo · seminário de Estruturas de Dados</div></div>
+  <div class="tabs">
+    <a class="tab back" id="back" href="../apresentacao/index.html#9">← Voltar aos slides</a>
+    <button class="tab on" data-t="tour">Passo a passo</button>
+    <button class="tab" data-t="free">Teste você mesmo</button>
+    <button class="tab" data-t="kr">Caso real: Kruskal</button>
+  </div>
+  <div class="bar"></div>
+</header>
+<main>
+
+<!-- ============ ABA 1 ============ -->
+<div class="sec on" id="free">
+  <div class="grid">
+    <div>
+      <div class="card guide" id="guide">
+        <div class="gdots" id="gdots"></div>
+        <div class="gp" id="gp"></div>
+        <h3 id="gt"></h3>
+        <p class="gd" id="gd"></p>
+        <p class="ga" id="ga"></p>
+        <div class="gbtns"><button class="b" id="gPrev">← Voltar</button><button class="b p big" id="gBtn"></button></div>
+      </div>
+      <div class="card" id="sbox">
+        <h3>Operações</h3>
+        <div class="row"><code>find(</code><input type="number" id="fx" value="0" min="0"><code>)</code><button class="b p" id="bFind">find</button></div>
+        <div class="hint">Mostra o <b>chefe</b> (raiz) do grupo.</div>
+        <div class="row"><code>union(</code><input type="number" id="ua" value="0" min="0"><code>,</code><input type="number" id="ub" value="1" min="0"><code>)</code><button class="b p" id="bUnion">union</button></div>
+        <div class="hint">Junta os dois grupos.</div>
+        <div class="row"><code>conectados(</code><input type="number" id="ca" value="0" min="0"><code>,</code><input type="number" id="cb" value="1" min="0"><code>)</code><button class="b" id="bConn">testar</button></div>
+        <div class="hint">SIM se os dois estão no mesmo grupo.</div>
+        <h3 class="h3b">Otimizações <span>(ligue e desligue e compare)</span></h3>
+        <label><input type="checkbox" id="oSize" checked> União por tamanho</label>
+        <div class="hint">Grupo menor entra embaixo do maior: árvore baixa.</div>
+        <label><input type="checkbox" id="oComp" checked> Compressão de caminho</label>
+        <div class="hint">Depois do find, o caminho todo aponta direto para o chefe.</div>
+        <div class="row sm"><select id="n"></select> elementos <button class="b" id="bReset">Reiniciar</button></div>
+        <div class="row sm"><button class="b" id="pChain">Montar cadeia (pior caso)</button><button class="b" id="pEx">Exemplo dos slides</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="stick">
+      <div class="stats">
+        <div class="stat">Grupos<b id="sG">0</b></div>
+        <div class="stat">Altura máxima<b id="sH">0</b></div>
+        <div class="stat">Passos de find acumulados<b id="sS">0</b></div>
+      </div>
+      <div class="card"><div class="now" id="now" aria-live="polite"></div>
+        <div class="ba"><div class="pane"><h4 id="bTitle">Antes</h4><div id="bforest"></div><div id="barr"></div></div><div class="pane"><h4>Depois</h4><div id="forest"></div><div id="arr"></div></div></div>
+        <div class="hint leg"><span><i style="background:#FFC233;box-shadow:0 0 0 3px #fff,0 0 0 5px #141A3D"></i>anel = raiz</span><span><i style="background:linear-gradient(90deg,#35D399,#5CC8FF)"></i>cor = grupo</span><span><i style="background:#fff;border:4px solid #141A3D"></i>contorno escuro = caminho do último find</span><span><i style="background:#FFC233;border-radius:5px"></i>amarelo no vetor = alterado</span></div>
+      </div>
+      </div>
+      <div class="card"><h3>Registro de passos</h3><div id="log"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ABA 2 ============ -->
+<div class="sec" id="kr">
+  <div class="grid two" style="grid-template-columns:1fr 1fr">
+    <div>
+      <div class="card">
+        <h3>Grafo (arestas já ordenadas por peso)</h3>
+        <p class="hint">Objetivo: ligar as 6 cidades (A–F) gastando o mínimo, sem fechar ciclo. O número na linha é o custo. Vamos da aresta mais barata à mais cara; o Union-Find responde “essas duas já estão no mesmo grupo?”. Se sim, ligar fecharia um ciclo e a aresta é rejeitada.</p>
+        <div id="kgraph"></div>
+        <div class="row" style="justify-content:center">
+          <button class="b p" id="kNext">Próxima aresta</button>
+          <button class="b" id="kAll">Executar tudo</button>
+          <button class="b" id="kReset">Reiniciar</button>
+        </div>
+        <div class="hint leg"><span><b>linha escura</b> = aceita</span><span class="bad">vermelho tracejado = rejeitada</span><span class="ac">azul tracejado = próxima</span></div>
+      </div>
+      <div class="card"><h3>Estrutura Union-Find (com as duas otimizações)</h3><div id="kforest"></div><div id="karr"></div></div>
+    </div>
+    <div>
+      <div class="stats">
+        <div class="stat">Arestas aceitas<b id="kA">0</b></div>
+        <div class="stat">Peso total<b id="kW">0</b></div>
+      </div>
+      <div class="card">
+        <h3>Decisão por aresta</h3>
+        <table class="k"><thead><tr><th>#</th><th>Aresta</th><th>Peso</th><th>find(u) · find(v)</th><th>Decisão</th></tr></thead><tbody id="kbody"></tbody></table>
+        <div class="hint" id="kmsg">Clique em “Próxima aresta”. Para cada aresta fazemos dois <code>find</code>: raízes diferentes → <code>union</code> (aceita); iguais → ciclo (rejeita).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+<script src="js/app.js"></script>
+</body>
+</html>
