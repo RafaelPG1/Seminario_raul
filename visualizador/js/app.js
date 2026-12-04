@@ -106,7 +106,7 @@ function render(){
   $('#arr').innerHTML=arrHTML(s.par,changed);
   let g=0,h=0;
   for(let i=0;i<s.par.length;i++){ if(s.par[i]===i)g++; h=Math.max(h,depth(s,i)); }
-  $('#sG').textContent=g;$('#sH').textContent=h;$('#sS').textContent=steps;
+  $('#sG').textContent=g;$('#sH').textContent=h;$('#sS').textContent=steps;if(typeof updOps==='function'&&hist.length)updOps();
 }
 function renderBefore(){
   const t=$('#bTitle'),h=$('#bforest'),a=$('#barr');
@@ -129,7 +129,18 @@ let hist=[],hi=-1;
 function cap(){return {N,par:s.par.slice(),sz:s.sz.slice(),steps,hl:hl.slice(),changed:changed.slice(),before:before&&{par:before.par.slice(),sz:before.sz.slice()},bLabel,log:$('#log').innerHTML,now:$('#now').innerHTML};}
 function hInit(){hist=[cap()];hi=0;hBtns();}
 function hPush(){hist=hist.slice(0,hi+1);hist.push(cap());hi=hist.length-1;hBtns();}
-function hBtns(){$('#bUndo').disabled=hi<=0;$('#bRedo').disabled=hi>=hist.length-1;}
+function rootS(x){while(s.par[x]!==x)x=s.par[x];return x;}
+function validNode(id){const v=parseInt($(id).value,10);return v>=0&&v<N;}
+function updOps(){
+  if(busy)return;
+  const okF=validNode('#fx'),okA=validNode('#ua'),okB=validNode('#ub');
+  $('#bFind').disabled=!okF;
+  const can=okA&&okB&&rootS(+$('#ua').value)!==rootS(+$('#ub').value);
+  $('#bUnion').disabled=!can;
+  $('#bUnion').title=can?'':(okA&&okB?'Os dois já estão no mesmo grupo':'Use números de 0 a '+(N-1));
+}
+['#fx','#ua','#ub'].forEach(id=>$(id).addEventListener('input',updOps));
+function hBtns(){if(busy)return;updOps();$('#bUndo').disabled=hi<=0;$('#bRedo').disabled=hi>=hist.length-1;}
 function hGo(i){
   if(i<0||i>=hist.length)return;
   hi=i;const h=hist[i];
@@ -138,6 +149,50 @@ function hGo(i){
   ['fx','ua','ub'].forEach(id=>{$('#'+id).max=N-1;});
   render();renderBefore();hBtns();
 }
+let rnd=false,paused=false,rndId=0;
+function rndUI(on){$('#bRand').style.display=on?'none':'';$('#bPause').style.display=$('#bStop').style.display=on?'':'none';$('#bPause').textContent='⏸ Pausar';}
+rndUI(false);
+function cancelRnd(){if(!rnd)return;rnd=false;paused=false;rndId++;busy=false;rndUI(false);setBtns(false);}
+/* espera ms; 'stop' se parou, 'paused' se houve pausa no meio, senão 'ok' */
+async function waitMs(my,ms){
+  let p=false;
+  for(let t=0;t<ms;t+=100){
+    while(paused&&rnd&&my===rndId){p=true;await sleep(100);}
+    if(!rnd||my!==rndId)return 'stop';
+    await sleep(100);
+  }
+  return p?'paused':'ok';
+}
+$('#bPause').onclick=()=>{
+  if(!rnd)return;
+  paused=!paused;$('#bPause').textContent=paused?'▶ Continuar':'⏸ Pausar';
+  if(paused){busy=false;setBtns(false);}            /* pausado: dá para fazer find, desfazer etc. */
+  else{busy=true;setBtns(true);$('#bPause').disabled=$('#bStop').disabled=false;}
+};
+$('#bStop').onclick=()=>{if(rnd){rnd=false;paused=false;}};
+$('#bRand').onclick=async()=>{
+  if(rnd||busy)return;
+  const my=++rndId;rnd=true;paused=false;busy=true;setBtns(true);rndUI(true);$('#bPause').disabled=$('#bStop').disabled=false;
+  try{
+    say('<b>Exemplo aleatório</b>: unions escolhidos ao acaso. Use <b>Pausar</b> para olhar com calma ou <b>Parar</b> para encerrar.');
+    while(rnd&&my===rndId){
+      const n=s.par.length;
+      if(new Set(s.par.map((_,i)=>rootS(i))).size<2){say('<b>Fim:</b> todos no mesmo grupo.');break;}
+      let a,b;do{a=Math.floor(Math.random()*n);b=Math.floor(Math.random()*n);}while(rootS(a)===rootS(b));
+      setv('#ua',a);setv('#ub',b);
+      const ra=rootS(a),rb=rootS(b),sa=s.sz[ra],sb=s.sz[rb];
+      hl=[ra,rb];changed=[];render();
+      say('<b>Próximo:</b> union('+a+','+b+'). Raízes '+ra+' (tam '+sa+') e '+rb+' (tam '+sb+'): '+(!bySize?'a 1ª entra sob a 2ª.':sa===sb?'empate, a 2ª entra sob a 1ª.':'o menor entra sob o maior.'));
+      const w=await waitMs(my,1600);
+      if(w==='stop'){if(my===rndId)say('<b>Parado:</b> esse union não foi feito.');break;}
+      if(w==='paused')continue;               /* o estado pode ter mudado na pausa: sorteia de novo */
+      await doUnion(a,b);
+      if(my!==rndId)break;
+      hPush();
+      if(await waitMs(my,800)==='stop'){if(my===rndId)say('<b>Exemplo aleatório parado.</b>');break;}
+    }
+  }finally{if(my===rndId){rnd=false;paused=false;busy=false;rndUI(false);setBtns(false);}}
+};
 $('#bUndo').onclick=()=>hGo(hi-1);
 $('#bRedo').onclick=()=>hGo(hi+1);
 async function run(fn){ if(busy)return; busy=true;setBtns(true); try{await fn();} finally{busy=false;setBtns(false);} }
@@ -172,11 +227,11 @@ async function doUnion(a,b){
 }
 $('#oSize').onchange=e=>{bySize=e.target.checked;};
 $('#oComp').onchange=e=>{comp=e.target.checked;};
-$('#bReset').onclick=()=>run(async()=>reset());
-sel.onchange=()=>run(async()=>reset());
+$('#bReset').onclick=()=>{cancelRnd();run(async()=>reset());};
+sel.onchange=()=>{cancelRnd();run(async()=>reset());};
 $('#bFind').onclick=()=>run(async()=>{const x=readNode('#fx');if(x!==null){await doFind(x);hPush();}});
 $('#bUnion').onclick=()=>run(async()=>{const a=readNode('#ua'),b=readNode('#ub');if(a!==null&&b!==null){await doUnion(a,b);hPush();}});
-$('#pEx').onclick=()=>run(async()=>{
+$('#pEx').onclick=()=>{cancelRnd();run(async()=>{
   const old=delay;delay=40;
   const ob=bySize,oc=comp;
   bySize=true;comp=false;$('#oSize').checked=true;$('#oComp').checked=false;
@@ -187,7 +242,7 @@ $('#pEx').onclick=()=>run(async()=>{
   setv('#fx',7);setv('#ua',3);setv('#ub',7);
   hPush();
   say('<b>Exemplo dos slides montado</b> (último union: 3 e 7). Faça <code>find(7)</code>: 3 passos. Ligue a <b>compressão</b> e repita: <code>pai[6]</code> e <code>pai[7]</code> passam a 0.');
-});
+});};
 
 
 /* ---------- passo a passo guiado ---------- */
@@ -263,6 +318,7 @@ document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{
 });
 let curMode='tour';
 function setMode(m){
+  cancelRnd();
   if(m!==curMode){ /* trocar de aba recomeça o exemplo */
     curMode=m;
     if(m==='tour'){opt(true,false);ti=0;tdone=false;renderTour();reset(8);}

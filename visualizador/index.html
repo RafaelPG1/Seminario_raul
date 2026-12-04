@@ -38,13 +38,21 @@
         <div class="hint">Sobe pelos pais até a raiz.</div>
         <div class="row"><code>union(</code><input type="number" id="ua" value="0" min="0"><code>,</code><input type="number" id="ub" value="1" min="0"><code>)</code><button class="b p" id="bUnion">union</button></div>
         <div class="hint">Junta os dois grupos.</div>
-        <h3 class="h3b">Otimização</h3>
+        <div class="sep"></div>
+        <h3 class="h3b">Compressão</h3>
         <input type="checkbox" id="oSize" checked hidden>
         <label><input type="checkbox" id="oComp" checked> Compressão de caminho</label>
         <div class="hint">Depois do find, o caminho todo aponta direto para a raiz.</div>
+        <div class="sep"></div>
+        <h3 class="h3b">Exemplos</h3>
+        <div class="row sm"><button class="b" id="pEx">Exemplo dos slides</button></div>
+        <div class="hint">Monta o estado do slide 6, pronto para o find(7).</div>
+        <div class="row sm"><button class="b" id="bRand">🎲 Exemplo aleatório</button><button class="b" id="bPause">⏸ Pausar</button><button class="b" id="bStop">■ Parar</button></div>
+        <div class="hint">Faz unions ao acaso, avisando cada um antes de fazer.</div>
+        <div class="sep"></div>
+        <h3 class="h3b">Histórico</h3>
         <div class="row sm"><button class="b" id="bUndo">↶ Desfazer</button><button class="b" id="bRedo">↷ Refazer</button></div>
         <div class="row sm"><select id="n"></select> elementos <button class="b" id="bReset">Reiniciar</button></div>
-        <div class="row sm"><button class="b" id="pEx">Exemplo dos slides</button></div>
       </div>
     </div>
     <div>

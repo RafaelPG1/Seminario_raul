@@ -15,7 +15,7 @@ header .sub{font-size:15px;color:#B7BEE3;margin-top:6px}
 .tab.back{text-decoration:none;background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);margin-right:14px}
 .tab:hover{background:rgba(255,255,255,.2)}
 .tab.on{background:#FFC233;color:var(--ink)}
-.bar{position:absolute;left:0av;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#FFC233,#FF7A59,#35D399,#FF8FB8,#5CC8FF,#A58CFF);background-size:100% 100%}
+.bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#FFC233,#FF7A59,#35D399,#FF8FB8,#5CC8FF,#A58CFF);background-size:100% 100%}
 main{padding:28px 40px 48px;max-width:2400px;margin:0 auto}
 html{zoom:.63} /* zoom da página: 0.55 = 55% */
 .sec{display:none}.sec.on{display:block}
@@ -35,6 +35,7 @@ button.b:active:not(:disabled){transform:scale(.96)}
 button.b.p{background:var(--ac);border-color:var(--ac);color:#fff}
 button.b.p:hover:not(:disabled){background:#2330C0}
 button.b:disabled{opacity:.4;cursor:not-allowed}
+button.b.p:disabled{background:#9AA0B8;border-color:#9AA0B8;color:#fff;opacity:.75}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
 .stat{background:var(--ink);color:#B7BEE3;border-radius:24px;padding:16px 22px;font-size:15px}
 .stat b{display:block;font:800 44px var(--disp);letter-spacing:-.04em;color:#fff;line-height:1.05}
@@ -77,6 +78,7 @@ table.k td:nth-child(2),table.k td:nth-child(4){font-family:var(--mono)}
 .gdots i.on{background:var(--ac)}.gdots i.ok{background:#35D399}
 .h3b{margin-top:18px;font-size:19px}.h3b span{font:500 14px var(--body);color:var(--mute)}
 #sbox input[type=number]{width:50px;padding:8px 6px}#sbox .row{gap:4px}
+.sep{border-top:1px solid var(--rule);margin:16px 0 0}
 .row.sm{margin-top:10px;font-size:15px}
 .view{display:flex;gap:6px;align-items:center;margin:12px 0 2px;font-size:14px;color:var(--mute)}
 .view button{border:1.5px solid var(--rule);background:#fff;color:var(--fg);border-radius:99px;padding:6px 14px;font:600 14px var(--body);cursor:pointer}
