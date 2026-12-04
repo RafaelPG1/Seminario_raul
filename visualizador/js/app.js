@@ -120,10 +120,26 @@ function reset(n){
   play('#forest');$('#forest')._af=null;
   if(n) {N=n;sel.value=n;} else N=+sel.value;
   s=mkState(N);steps=0;hl=[];changed=[];before=null;renderBefore();$('#log').innerHTML='';
-  ['fx','ua','ub','ca','cb'].forEach(id=>{$('#'+id).max=N-1;});
-  render();say('Reiniciado com '+N+' elementos (0 a '+(N-1)+'), cada um em seu próprio grupo.');
+  ['fx','ua','ub'].forEach(id=>{$('#'+id).max=N-1;});
+  render();say('Reiniciado com '+N+' elementos (0 a '+(N-1)+'), cada um em seu próprio grupo.');hInit();
 }
-function setBtns(b){document.querySelectorAll('button.b').forEach(x=>x.disabled=b);}
+function setBtns(b){document.querySelectorAll('button.b').forEach(x=>x.disabled=b);if(!b)hBtns();}
+/* desfazer / refazer: um instantâneo por operação */
+let hist=[],hi=-1;
+function cap(){return {N,par:s.par.slice(),sz:s.sz.slice(),steps,hl:hl.slice(),changed:changed.slice(),before:before&&{par:before.par.slice(),sz:before.sz.slice()},bLabel,log:$('#log').innerHTML,now:$('#now').innerHTML};}
+function hInit(){hist=[cap()];hi=0;hBtns();}
+function hPush(){hist=hist.slice(0,hi+1);hist.push(cap());hi=hist.length-1;hBtns();}
+function hBtns(){$('#bUndo').disabled=hi<=0;$('#bRedo').disabled=hi>=hist.length-1;}
+function hGo(i){
+  if(i<0||i>=hist.length)return;
+  hi=i;const h=hist[i];
+  N=h.N;sel.value=N;s={par:h.par.slice(),sz:h.sz.slice()};steps=h.steps;hl=h.hl.slice();changed=h.changed.slice();before=h.before;bLabel=h.bLabel;
+  $('#log').innerHTML=h.log;$('#now').innerHTML=h.now;
+  ['fx','ua','ub'].forEach(id=>{$('#'+id).max=N-1;});
+  render();renderBefore();hBtns();
+}
+$('#bUndo').onclick=()=>hGo(hi-1);
+$('#bRedo').onclick=()=>hGo(hi+1);
 async function run(fn){ if(busy)return; busy=true;setBtns(true); try{await fn();} finally{busy=false;setBtns(false);} }
 function readNode(id){
   const v=parseInt($(id).value,10);
@@ -142,40 +158,24 @@ async function opFind(x){
 async function doFind(x){
   snap('find('+x+')');
   const res=await opFind(x);
-  say('<b>find('+x+')</b>: '+res.p.join(' → ')+' · raiz <b>'+res.r+'</b> · '+(res.p.length-1)+' passo(s)'+(comp&&res.ch.length?' · <span class="ac">compressão:</span> '+res.ch.join(', ')+' agora apontam direto para '+res.r:''));
+  say('<b>find('+x+')</b>: '+res.p.join(' → ')+' · '+(res.p.length-1)+' passo(s)'+(comp&&res.ch.length?' · <span class="ac">compressão:</span> '+res.ch.join(', ')+' agora apontam direto para '+res.r:''));
   return res;
 }
 async function doUnion(a,b){
   snap('union('+a+','+b+')');
-  const A=await opFind(a),B=await opFind(b);
-  if(A.r===B.r){say('<b>union('+a+','+b+')</b>: já estão no mesmo grupo (raiz '+A.r+'). Nada a fazer.');return;}
-  const szA=s.sz[A.r],szB=s.sz[B.r];
-  const l=link(s,A.r,B.r,bySize);
+  const ra=pathOf(s,a).pop(),rb=pathOf(s,b).pop();
+  if(ra===rb){say('<b>union('+a+','+b+')</b>: já estão no mesmo grupo.');return;}
+  const l=link(s,ra,rb,bySize);
   changed=[l.child];hl=[l.child,l.parent];render();
-  say('<b>union('+a+','+b+')</b>: raízes '+A.r+' (tam '+szA+') e '+B.r+' (tam '+szB+') → <b>'+l.child+'</b> fica sob <b>'+l.parent+'</b>'+(bySize?(szA===szB?' (empate: raiz do 2º sob a do 1º)':' (menor sob a maior)'):' (raiz do 1º sob a do 2º)'));
+  say('<b>union('+a+','+b+')</b>: '+l.child+' fica sob '+l.parent+(bySize?(s.sz[l.child]===s.sz[l.parent]-s.sz[l.child]?' (tamanhos iguais: a 2ª raiz entra sob a 1ª)':' (o menor entra sob o maior)'):'')+'.');
+  await sleep(delay);
 }
 $('#oSize').onchange=e=>{bySize=e.target.checked;};
 $('#oComp').onchange=e=>{comp=e.target.checked;};
 $('#bReset').onclick=()=>run(async()=>reset());
 sel.onchange=()=>run(async()=>reset());
-$('#bFind').onclick=()=>run(async()=>{const x=readNode('#fx');if(x!==null)await doFind(x);});
-$('#bUnion').onclick=()=>run(async()=>{const a=readNode('#ua'),b=readNode('#ub');if(a!==null&&b!==null)await doUnion(a,b);});
-async function doConn(a,b){
-  snap('conectados('+a+','+b+')');
-  const A=await opFind(a),B=await opFind(b);
-  say('<b>conectados('+a+','+b+')</b>: o chefe de '+a+' é '+A.r+' e o de '+b+' é '+B.r+' → '+(A.r===B.r?'<span class="ok">SIM</span>, mesmo grupo':'<span class="bad">NÃO</span>, grupos diferentes'));
-}
-$('#bConn').onclick=()=>run(async()=>{
-  const a=readNode('#ca'),b=readNode('#cb');if(a===null||b===null)return;
-  await doConn(a,b);
-});
-$('#pChain').onclick=()=>run(async()=>{
-  const old=delay;delay=40;
-  reset();
-  for(let i=0;i<N-1;i++) await doUnion(i,i+1);
-  delay=old;
-  say('<b>Cadeia montada.</b> Agora faça <code>find(0)</code> e veja quantos passos custa.');
-});
+$('#bFind').onclick=()=>run(async()=>{const x=readNode('#fx');if(x!==null){await doFind(x);hPush();}});
+$('#bUnion').onclick=()=>run(async()=>{const a=readNode('#ua'),b=readNode('#ub');if(a!==null&&b!==null){await doUnion(a,b);hPush();}});
 $('#pEx').onclick=()=>run(async()=>{
   const old=delay;delay=40;
   const ob=bySize,oc=comp;
@@ -185,47 +185,57 @@ $('#pEx').onclick=()=>run(async()=>{
   for(const [a,b] of seq) await doUnion(a,b);
   delay=old;
   setv('#fx',7);setv('#ua',3);setv('#ub',7);
-  say('<b>Estado do slide 6 atingido.</b> Veja o antes e o depois de <code>union(3,7)</code>. Agora faça <code>find(7)</code> (3 passos, sem compressão). Depois ligue a <b>compressão de caminho</b> e repita: <code>pai[6]</code> e <code>pai[7]</code> passam a 0.');
+  hPush();
+  say('<b>Exemplo dos slides montado</b> (último union: 3 e 7). Faça <code>find(7)</code>: 3 passos. Ligue a <b>compressão</b> e repita: <code>pai[6]</code> e <code>pai[7]</code> passam a 0.');
 });
 
 
 /* ---------- passo a passo guiado ---------- */
 const setv=(id,v)=>{$(id).value=v;};
 function opt(sz,cp){bySize=sz;comp=cp;$('#oSize').checked=sz;$('#oComp').checked=cp;}
-function chainNow(){ /* monta a cadeia 0→1→…→7 de uma vez, sem reanimar */
-  opt(false,false);N=8;sel.value=8;
-  const mk=k=>{const t=mkState(8);for(let i=0;i<k;i++){t.par[i]=i+1;t.sz[i+1]=i+2;t.sz[i]=1;}return t;};
-  s=mk(7);before={par:mk(6).par.slice(),sz:mk(6).sz.slice()};bLabel='union(6,7)';
-  steps=0;hl=[];changed=[];$('#log').innerHTML='';
-  ['fx','ua','ub','ca','cb'].forEach(id=>{$('#'+id).max=7;});
+/* carrega um estado pronto (sem animar) e limpa o antes/registro */
+function loadState(par){
+  const n=par.length,sz=Array(n).fill(0);
+  const root=x=>{while(par[x]!==x)x=par[x];return x;};
+  par.forEach((_,i)=>sz[root(i)]++);
+  N=n;sel.value=n;s={par:par.slice(),sz:sz.map(v=>v||1)};
+  steps=0;hl=[];changed=[];before=null;$('#log').innerHTML='';
+  ['fx','ua','ub'].forEach(id=>{$('#'+id).max=N-1;});
   $('#forest')._af=null;render();renderBefore();
-  say('<b>union(6,7)</b>: último passo da cadeia. Cada número ficou sob o seguinte.');
 }
 const TOUR=[
- {t:'Cada número começa sozinho',d:'Cada círculo é um elemento e é o <b>chefe</b> (anel) de si mesmo: 8 grupos.',b:'Começar',
-  act:async()=>{opt(true,false);reset(8);},a:'8 grupos, 8 chefes. Veja “Grupos = 8”.'},
- {t:'Juntar dois grupos',d:'<code>union(0, 1)</code> junta o grupo do 0 com o do 1: um chefe passa a obedecer ao outro.',b:'Fazer union(0, 1)',
-  act:async()=>{setv('#ua',0);setv('#ub',1);await doUnion(0,1);},a:'1 ficou sob o 0. Um grupo só, chefe 0. Grupos: 7.'},
- {t:'Juntar mais alguns',d:'<code>union(2, 3)</code> e depois <code>union(0, 2)</code>: {0,1} encontra {2,3}.',b:'Fazer os dois union',
-  act:async()=>{setv('#ua',2);setv('#ub',3);await doUnion(2,3);setv('#ua',0);setv('#ub',2);await doUnion(0,2);},a:'Grupo de 4 com chefe 0 (o 3 está sob o 2). Os outros 4 seguem sozinhos. Grupos: 5.'},
- {t:'Estão juntos?',d:'<code>conectados(1, 3)</code> compara o chefe de 1 com o chefe de 3.',b:'Testar conectados(1, 3)',
-  act:async()=>{setv('#ca',1);setv('#cb',3);await doConn(1,3);},a:'Chefe de 1 = 0 e chefe de 3 = 0: SIM. Antes e depois iguais: perguntar não muda a árvore.'},
- {t:'Achar o chefe com find',d:'<code>find(3)</code> sobe de pai em pai até o chefe. O caminho fica com contorno escuro.',b:'Fazer find(3)',
-  act:async()=>{setv('#fx',3);await doFind(3);},a:'Caminho 3 → 2 → 0: 2 passos (contador verde). O chefe é o 0.'},
- {t:'O pior caso: uma cadeia',d:'Sem otimizações, juntar 0-1, 1-2, 2-3… até o 7 forma uma linha reta.',b:'Mostrar a cadeia',
-  act:async()=>{chainNow();},a:'Linha reta: altura 7. find(0) vai custar 7 passos.'},
- {t:'A compressão conserta',d:'Com a compressão ligada, <code>find(0)</code> faz todo o caminho apontar direto para o chefe.',b:'Ligar e fazer find(0)',
-  act:async()=>{opt(false,true);setv('#fx',0);await doFind(0);},a:'Linha virou leque: altura 7 → 1. Os próximos find custam 1 passo.'},
- {t:'Agora é com você',d:'Na aba <b>Teste você mesmo</b> você digita os números e liga/desliga as otimizações.',b:'Recomeçar',act:null,a:''}
+ {sl:4,t:'Cada número começa sozinho',d:'8 elementos, 8 grupos. Cada um é a própria <b>raiz</b> (anel).',b:'Começar',
+  act:async()=>{opt(true,false);reset(8);},a:'8 grupos. Todo número aponta para si mesmo.'},
+ {sl:4,t:'union(0,1) e union(2,3)',d:'Em empate de tamanho, a 2ª raiz fica sob a 1ª.',b:'Fazer os dois union',
+  act:async()=>{await doUnion(0,1);await doUnion(2,3);},a:'1 ficou sob 0 e 3 sob 2. Grupos: 6.'},
+ {sl:4,t:'union(0,2)',d:'Tamanhos 2 e 2: a raiz 2 fica sob a 0.',b:'Fazer union(0, 2)',
+  act:async()=>{setv('#ua',0);setv('#ub',2);await doUnion(0,2);},a:'Um grupo de 4, raiz 0. Grupos: 5.'},
+ {sl:4,t:'find(3)',d:'Sobe pelos pais até a raiz e devolve a raiz.',b:'Fazer find(3)',
+  act:async()=>{setv('#fx',3);await doFind(3);},a:'3 → 2 → 0: raiz 0. find(1) também dá 0, então 1 e 3 estão juntos.'},
+ {sl:5,t:'Sem cuidado: uma cadeia',d:'Sem a regra de tamanho, 6 números viram uma linha reta.',b:'Mostrar a cadeia e fazer find(0)',
+  act:async()=>{opt(false,false);loadState([1,2,3,4,5,5]);setv('#fx',0);await doFind(0);},a:'find(0) sobe 5 degraus: 0 → 1 → 2 → 3 → 4 → 5.'},
+ {sl:5,t:'Grande sob pequeno',d:'Grupos {0,1,2,3} e {4,5}. Regra desligada: a raiz 0 (tam 4) fica sob a 4 (tam 2).',b:'Fazer union(0, 4)',
+  act:async()=>{opt(false,false);loadState([0,0,0,2,4,4]);setv('#ua',0);setv('#ub',4);await doUnion(0,4);},a:'Altura 3. Pior.'},
+ {sl:5,t:'Pequeno sob grande',d:'Mesmo estado, regra ligada: a raiz menor (4) fica sob a maior (0).',b:'Fazer union(0, 4)',
+  act:async()=>{opt(true,false);loadState([0,0,0,2,4,4]);setv('#ua',0);setv('#ub',4);await doUnion(0,4);},a:'Altura 2. Menor sob maior segura a altura.'},
+ {sl:6,t:'Compressão de caminho',d:'Estado do slide: <code>find(7)</code> sobe 7 → 6 → 4 → 0.',b:'Ligar compressão e fazer find(7)',
+  act:async()=>{opt(true,true);loadState([0,0,0,2,0,4,4,6]);setv('#fx',7);await doFind(7);},a:'3 degraus. Agora 7 e 6 apontam direto para 0 (4 já apontava).'},
+ {sl:6,t:'Novo find: 1 passo',d:'Repetimos <code>find(7)</code>. Vale o mesmo para <code>find(6)</code>.',b:'Fazer find(7) de novo',
+  act:async()=>{setv('#fx',7);await doFind(7);},a:'1 passo. O 5 não foi visitado: continua sob o 4.'},
+ {sl:7,t:'Com as duas, quase constante',d:'A mesma sequência que formou cadeia (0-1, 1-2… até 7), agora com as duas otimizações.',b:'Juntar 0-1, 1-2… até 7',
+  act:async()=>{
+    opt(true,true);reset(8);const o=delay;delay=0;
+    for(let i=0;i<7;i++)await doUnion(i,i+1);
+    delay=o;
+  },a:'Altura 1, sem cadeia. Custo amortizado O(α(n)): veja o slide 7.'}
 ];
 let ti=0,tdone=false;
 function renderTour(){
   const T=TOUR[ti];
-  $('#gp').textContent='Passo '+(ti+1)+' de '+TOUR.length;
+  $('#gp').textContent='Passo '+(ti+1)+' de '+TOUR.length+' · slide '+T.sl;
   $('#gt').textContent=T.t;$('#gd').innerHTML=T.d;
   $('#ga').innerHTML=tdone?T.a:'';
-  $('#gBtn').textContent=tdone?(ti<TOUR.length-2?'Próximo passo →':'Ir para o último passo →'):T.b;
-  if(tdone&&ti===TOUR.length-2)$('#gBtn').textContent='Concluir →';
+  $('#gBtn').textContent=tdone?(ti<TOUR.length-1?'Próximo passo →':'Recomeçar'):T.b;
   $('#gPrev').style.visibility=ti?'visible':'hidden';
   $('#gdots').innerHTML=TOUR.map((_,i)=>'<i class="'+(i===ti?'on':i<ti?'ok':'')+'" data-i="'+i+'" title="Passo '+(i+1)+'"></i>').join('');
   $('#gdots').querySelectorAll('i').forEach(d=>d.onclick=()=>goStep(+d.dataset.i));
@@ -243,12 +253,22 @@ function goStep(k){
 $('#gPrev').onclick=()=>goStep(Math.max(0,ti-1));
 $('#gBtn').onclick=()=>{
   const T=TOUR[ti];
-  if(tdone){ti++;tdone=false;renderTour();return;}
-  if(!T.act){goStep(0);return;}
+  if(tdone){if(ti===TOUR.length-1){goStep(0);return;}ti++;tdone=false;renderTour();return;}
   run(async()=>{await T.act();tdone=true;renderTour();});
 };
 renderTour();
+document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#view button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#free').classList.toggle('only-after',b.dataset.v==='after');
+});
+let curMode='tour';
 function setMode(m){
+  if(m!==curMode){ /* trocar de aba recomeça o exemplo */
+    curMode=m;
+    if(m==='tour'){opt(true,false);ti=0;tdone=false;renderTour();reset(8);}
+    else if(m==='free'){opt(true,false);reset(10);}
+    else kReset();
+  }
   document.querySelectorAll('.tab[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===m));
   $('#free').classList.toggle('on',m!=='kr');$('#kr').classList.toggle('on',m==='kr');
   $('#free').classList.toggle('mode-free',m==='free');
@@ -314,4 +334,4 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!/INPUT|SELECT/.test(e.targe
 /* ---------- abas ---------- */
 document.querySelectorAll('.tab[data-t]').forEach(t=>t.onclick=()=>setMode(t.dataset.t));
 
-reset();kReset();play('#kforest');
+opt(true,false);reset(8);kReset();play('#forest');
