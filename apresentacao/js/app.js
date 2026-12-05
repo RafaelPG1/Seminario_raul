@@ -112,9 +112,16 @@ const pad=n=>String(n).padStart(2,'0');let cur=0;
 const REV='h1,.lede,h2,.ops,.q,.s2g .stmt,.qrow,.s4g .s4c,.defs p,.key2,.ap,.minis p,.qa>div,.tr,.key,.ls p,.st,.col,.cmp>*,.bars .br,.hero,.s7-r h3,.s7-r p,.uc>div,.dm>div,.tool,.use>div,.band>div,.stmt,.note,.tm,.cv-f .in,.s3-l,.s8-r>*,#coverViz';
 function reveal(s){const els=[...s.querySelectorAll(REV)];els.forEach(e=>e.classList.remove('rv'));void s.offsetWidth;els.forEach((e,i)=>{e.style.setProperty('--i',i);e.classList.add('rv')});}
 let vzOK=false;
-function vzShow(){document.getElementById('vz').classList.toggle('on',vzOK&&cur===8);}
-function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')';
-  const m=(innerWidth-1920*k)/2,v=document.getElementById('vz');v.style.setProperty('--mw',Math.min(150,m)+'px');vzOK=m>=100;vzShow();} /* botão: só no slide 9 e só se couber fora do slide */
+function vzShow(){const v=document.getElementById('vz');v.classList.toggle('on',vzOK&&cur===8);v.classList.toggle('pill',!vzOK&&cur===8);}
+let rot=false,fmt='slide';try{fmt=sessionStorage.getItem('uf-fmt')||'slide'}catch(e){}
+const fb=document.getElementById('fmt');fb.onclick=()=>{fmt=fmt==='cel'?'slide':'cel';try{sessionStorage.setItem('uf-fmt',fmt)}catch(e){}fit();};
+function fit(){const mob=innerWidth<innerHeight&&innerWidth<700;rot=mob&&fmt==='cel'; /* celular em pé: botão alterna entre slide inteiro e coluna rolável */
+  fb.style.display=mob?'block':'none';fb.textContent=rot?'Ver como slide':'Formato celular';
+  document.documentElement.classList.toggle('pt',rot);
+  const W=rot?900:1920,k=rot?innerWidth/W:Math.min(innerWidth/1920,innerHeight/1080);
+  stage.style.width=W+'px';stage.style.height=(rot?innerHeight/k:1080)+'px';
+  stage.style.transform='translate(-50%,-50%) scale('+k+')';
+  const m=rot?0:(innerWidth-1920*k)/2,v=document.getElementById('vz');v.style.setProperty('--mw',Math.min(150,m)+'px');vzOK=m>=100;vzShow();}
 addEventListener('resize',fit);fit();
 S.forEach((s,i)=>{
   if(!s.dataset.who)return;
@@ -148,8 +155,8 @@ addEventListener('keydown',e=>{const k=e.key;
  else if(k==='t'||k==='T'){if(!tid){t0=Date.now();tick();tid=setInterval(tick,500);timer.classList.add('on');}else{clearInterval(tid);tid=null;timer.classList.remove('on');}}
  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}});
 document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
-let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);
-addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)go(cur+(d<0?1:-1));x0=null});
+let x0=null,y0=null;addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY});
+addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],d=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(d)>60&&Math.abs(d)>Math.abs(dy)*1.5)go(cur+(d<0?1:-1));x0=null});
 document.body.classList.add('init');let saved=0;try{saved=parseInt(sessionStorage.getItem('uf-slide'),10)}catch(e){}
 go((parseInt(location.hash.slice(1),10)||saved||1)-1);
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('init')));

@@ -10,6 +10,10 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:#0c1030;overflow:hidden;font-family:var(--body)}
 p,h1,h2,h3,ul,ol{margin:0}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+.vz.pill{display:block;right:auto;left:50%;top:auto;bottom:12px;transform:translateX(-50%);width:auto;border-radius:99px;padding:7px 16px;font-size:13px}.vz.pill small{display:none}
+@media(hover:none){.nav{opacity:.7}}
+#fmt{position:fixed;top:6px;right:6px;z-index:20;border:0;border-radius:99px;padding:4px 10px;background:rgba(120,125,170,.5);color:#fff;font:600 11px system-ui,sans-serif}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:var(--ink)}
 .slide{position:absolute;inset:0;padding:84px 112px 130px;display:flex;flex-direction:column;gap:40px;background:var(--bg);color:var(--fg);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
 .slide.on{opacity:1;visibility:visible;transition:opacity .3s ease}
@@ -36,6 +40,45 @@ table.arr{border-collapse:separate;border-spacing:4px;margin:16px auto 0;font-fa
 table.arr td{min-width:40px;height:38px;text-align:center;border-radius:9px;background:var(--cell);box-shadow:inset 0 0 0 1.5px var(--rule);padding:0 6px}
 table.arr td.ix{background:transparent;box-shadow:none;color:var(--mute);font-size:16px}
 table.arr td.chg{background:#FFC233;color:#141A3D;font-weight:700;box-shadow:none}
+
+
+/* ===== celular em pé: cada slide vira uma coluna que rola ===== */
+.pt #stage{overflow:hidden}
+.pt .slide{position:absolute;inset:0;display:flex!important;flex-direction:column;padding:80px 36px 120px!important;gap:26px!important;overflow-y:auto;overflow-x:hidden;grid-template-columns:none}
+.pt .slide>*{max-width:100%}
+.pt h2{font-size:52px!important;white-space:normal!important}
+.pt .stmt{font-size:30px!important}.pt .cap{font-size:27px!important}
+.pt .chrome{left:36px;bottom:34px;font-size:24px}
+.pt .s2,.pt .s2g,.pt .s5,.pt .s8,.pt .s8n .apps,.pt .kr,.pt .steps,.pt .dm,.pt .use,.pt .defs,.pt .minis,.pt .cv-f,.pt .band,.pt .s5-r,.pt .cmp{display:flex!important;flex-direction:column;gap:26px}
+.pt .s2-l,.pt .s2-r,.pt .s5-l{gap:24px;justify-content:flex-start}
+.pt .s3-l,.pt .s3-r,.pt .s7-r{position:static!important;width:auto!important;left:auto;right:auto;top:auto;bottom:auto;padding:0!important;background:transparent!important}
+.pt .s7-r{background:var(--ac)!important;color:#fff;padding:30px!important;border-radius:28px;gap:20px;order:-1}
+.pt .s7-l{width:auto}.pt .hero{font-size:90px}
+.pt .s3-r h2{font-size:52px}
+.pt .s4t{flex-direction:column;align-items:flex-start;gap:16px}.pt .s4t h2{font-size:50px;white-space:normal}
+.pt .key2{flex-wrap:wrap}
+.pt .st{grid-template-columns:200px 1fr;padding:0!important;border:0!important}
+.pt .steps .st{padding:22px 0!important;border-bottom:1px solid var(--rule)!important}
+.pt #capa{display:flex!important;padding:36px 36px 40px!important}
+.pt h1{font-size:150px!important;margin-left:-6px}
+.pt .lede{font-size:34px;max-width:none}
+.pt .cv-r{order:2}.pt .cv-f{border-top:1px solid var(--rule);padding-top:24px}.pt .cv-f .in{text-align:left;font-size:24px}
+.pt .tm .nm{font-size:38px}.pt .tm p{font-size:25px}
+.pt .tr{grid-template-columns:1fr 130px 130px;padding:20px 4px}.pt .tr b{font-size:32px}.pt .tr small{font-size:23px}.pt .tr .c{font-size:28px}
+.pt .tr.us{padding:24px 22px}
+.pt .qa h3,.pt .uc h3{font-size:34px}.pt .qa p,.pt .uc p,.pt .ap>p{font-size:28px}
+.pt .col .viz{height:auto;min-height:300px}.pt .col{padding:22px 10px}
+.pt .cmp{align-items:stretch}.pt .cmp .mid{flex-direction:row;justify-content:center}.pt .cmp .ar{transform:rotate(90deg);width:80px;height:80px}
+.pt .s5-r{align-self:stretch}
+.pt .dm .k{font-size:90px}.pt .dm h3{font-size:38px}.pt .dm p{font-size:28px}
+.pt .tool{flex-direction:column;align-items:flex-start;gap:12px;padding:24px 28px}.pt .tool p{font-size:25px}
+.pt .use h3{font-size:54px}.pt .use p{font-size:32px}
+.pt .band{margin:0 -36px -120px!important;padding:28px 36px 120px;gap:20px}.pt .band p{font-size:24px}.pt .band h3{font-size:30px}
+.pt .br .lb{font-size:32px}.pt .note{font-size:23px}
+.pt .q div{font-size:34px}.pt .op,.pt .op code{font-size:27px}
+.pt .defs p,.pt .minis p{font-size:27px}
+.pt .deco{display:none}
+.pt .viz svg{max-height:440px}.pt .cmp .viz{width:100%}.pt .cmp .viz svg{width:auto;max-width:100%;max-height:400px}.pt .slide>.band{max-width:none;width:calc(100% + 72px)}
 
 /* 1 capa */
 #capa{display:grid;grid-template-columns:780px 1fr;grid-template-rows:1fr auto;column-gap:48px;row-gap:0;padding:84px 112px 84px}
@@ -218,8 +261,8 @@ h1{font-family:var(--disp);font-weight:800;font-size:214px;line-height:.86;lette
 :focus-visible{outline:3px solid #FFC233;outline-offset:3px}
 @media print{
  @page{size:1920px 1080px;margin:0}
- html,body{overflow:visible;height:auto;background:#fff}
+ html,body{position:static;overflow:visible;height:auto;background:#fff}
  #stage{position:static;transform:none!important;height:auto;overflow:visible}
  .slide{position:relative;opacity:1!important;visibility:visible!important;height:1080px;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .nav,.notes,.timer,.vz{display:none!important}
+ .nav,.notes,.timer,.vz,.vz.pill,#fmt{display:none!important}
 }
