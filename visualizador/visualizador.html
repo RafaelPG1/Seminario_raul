@@ -2,232 +2,122 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-<title>Union-Find · Seminário de Estruturas de Dados</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visualizador Union-Find</title>
 <link rel="stylesheet" href="css/fontes.css">
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-<div class="timer" id="timer">00:00</div>
-<main id="stage">
+<header>
+  <div><h1>Union<span>-</span>Find</h1><div class="sub">Visualizador interativo · seminário de Estruturas de Dados</div></div>
+  <div class="tabs">
+    <a class="tab back" id="back" href="../apresentacao/apresentacao.html#9">← Voltar aos slides</a>
+    <button class="tab on" data-t="tour">Passo a passo</button>
+    <button class="tab" data-t="free">Teste você mesmo</button>
+    <button class="tab" data-t="kr">Caso real: Kruskal</button>
+  </div>
+  <div class="bar"></div>
+</header>
+<main>
 
-<!-- 1 CAPA · Everardo -->
-<section class="slide dark on" id="capa" data-notes="EVERARDO · 0:15. Cumprimentem, apresentem o trio e o tema. A animação à direita executa uniões de verdade: 8 elementos viram 1 grupo (cerca de 8 s); deixem rodar enquanto falam. Gancho: como o computador responde, quase de graça, se duas máquinas de uma rede enorme estão no mesmo grupo? Tempo total planejado: 15 min. O PDF do professor diz 15 min no cabeçalho e 20 min nas seções 1.2 e 5; planejamos para 15 e vamos confirmar com o professor.">
-  <div class="cv-l">
-    <h1>Union-<br>Find</h1>
-    <p class="lede">Unir grupos e perguntar “somos do mesmo grupo?” em tempo quase constante.</p>
-  </div>
-  <div class="cv-r"><div id="coverViz"></div><div id="coverCap"></div></div>
-  <div class="cv-f">
-    <div class="tm" style="--pc:#FFC233"><div class="nm"><i></i>Everardo</div><p class="m">Matrícula 2025010334</p></div>
-    <div class="tm" style="--pc:#35D399"><div class="nm"><i></i>Cid</div><p class="m">Matrícula 2025010285</p></div>
-    <div class="tm" style="--pc:#FF8FB8"><div class="nm"><i></i>Rafael</div><p class="m">Matrícula 2025010288</p></div>
-    <div class="in">Estruturas de Dados · Sistemas de Informação<br>Unicatólica Quixadá<br>Prof. Raul de Araújo Lima · 07/12/2026</div>
-  </div>
-</section>
-
-<!-- 2 PROBLEMA · Everardo -->
-<section class="slide light s2g" data-who="Everardo|#FFC233" data-notes="EVERARDO · 1:30. Cenário: 8 computadores, ligações chegando uma a uma. Duas operações: union(a, b) junta os grupos; find(a) diz a que grupo a pertence. Mostre no desenho: 1 e 3 estão no mesmo grupo (sim), 3 e 6 não. Aí chega a ligação (3, 7) e os dois grupos viram um. Leia a pergunta do professor no quadro escuro: que problema o Union-Find resolve melhor do que as estruturas que já conhecemos, e a que custo? Prometa a resposta no último slide. O tema é ensinado de forma geral nos slides seguintes.">
-  <div class="s2-l">
-    <h2>Quem está ligado a quem?</h2>
-    <p class="stmt">Ligações chegam uma a uma. A qualquer momento alguém pergunta: <b>estes dois já estão no mesmo grupo?</b></p>
-    <div class="ops">
-      <div class="op"><code>union(a, b)</code><span>junta os grupos de a e b</span></div>
-      <div class="op"><code>find(a)</code><span>diz a que grupo a pertence</span></div>
-    </div>
-    <div class="q"><small>A pergunta do trabalho</small><div>Que problema o Union-Find resolve melhor do que as estruturas que já conhecemos, e a que custo?</div></div>
-  </div>
-  <div class="s2-r">
-    <svg viewBox="0 0 900 520" style="width:100%;height:auto" font-family="Hanken Grotesk,sans-serif">
-      <g stroke-linecap="round" stroke-width="7" style="stroke:var(--edge)">
-        <line class="ed" pathLength="1" style="--d:1" x1="250" y1="180" x2="100" y2="90"/>
-        <line class="ed" pathLength="1" style="--d:2" x1="250" y1="180" x2="250" y2="320"/>
-        <line class="ed" pathLength="1" style="--d:3" x1="250" y1="320" x2="110" y2="430"/>
-        <line class="ed" pathLength="1" style="--d:5" x1="650" y1="180" x2="800" y2="90"/>
-        <line class="ed" pathLength="1" style="--d:6" x1="650" y1="180" x2="650" y2="320"/>
-        <line class="ed" pathLength="1" style="--d:7" x1="650" y1="320" x2="790" y2="430"/>
-      </g>
-      <g class="late" stroke-linecap="round">
-        <line x1="110" y1="430" x2="790" y2="430" stroke-width="7" stroke-dasharray="16 14" style="stroke:var(--ac)"/>
-        <text x="450" y="408" text-anchor="middle" font-size="30" font-weight="700" style="fill:var(--ac)">chega a ligação (3, 7)</text>
-      </g>
-      <g class="nd" style="--d:0"><circle class="rt" cx="250" cy="180" r="44" fill="none" style="stroke:var(--fg)" stroke-width="3.5"/><circle cx="250" cy="180" r="36" fill="#FFC233"/><text class="nt" x="250" y="192" font-size="34">0</text></g>
-      <g class="nd" style="--d:1"><circle cx="100" cy="90" r="36" fill="#FFC233"/><text class="nt" x="100" y="102" font-size="34">1</text></g>
-      <g class="nd" style="--d:2"><circle cx="250" cy="320" r="36" fill="#FFC233"/><text class="nt" x="250" y="332" font-size="34">2</text></g>
-      <g class="nd" style="--d:3"><circle cx="110" cy="430" r="36" fill="#FFC233"/><text class="nt" x="110" y="442" font-size="34">3</text></g>
-      <g class="nd" style="--d:4"><circle class="rt" cx="650" cy="180" r="44" fill="none" style="stroke:var(--fg)" stroke-width="3.5"/><circle cx="650" cy="180" r="36" fill="#5CC8FF"/><text class="nt" x="650" y="192" font-size="34">4</text></g>
-      <g class="nd" style="--d:5"><circle cx="800" cy="90" r="36" fill="#5CC8FF"/><text class="nt" x="800" y="102" font-size="34">5</text></g>
-      <g class="nd" style="--d:6"><circle cx="650" cy="320" r="36" fill="#5CC8FF"/><text class="nt" x="650" y="332" font-size="34">6</text></g>
-      <g class="nd" style="--d:7"><circle cx="790" cy="430" r="36" fill="#5CC8FF"/><text class="nt" x="790" y="442" font-size="34">7</text></g>
-    </svg>
-    <div class="qrow"><span class="qc y">1 e 3 estão juntos? Sim</span><span class="qc n">3 e 6? Não</span><span class="qc y">Depois de (3, 7): 3 e 6? Sim</span></div>
-    <div class="cap" style="text-align:center">Dois grupos de 4 computadores. Uma ligação nova junta tudo em um grupo só.</div>
-  </div>
-</section>
-
-<!-- 3 POR QUE O SIMPLES FALHA · Everardo -->
-<section class="slide light s2 s3n" data-who="Everardo|#FFC233" data-notes="EVERARDO · 1:15. Slide objetivo: três ideias simples e o que cada uma não resolve. Vetor de rótulos: consulta O(1), mas unir reescreve o grupo todo, O(n). Floresta sem regra de ligação: pode virar uma cadeia, então find e union custam até O(n). Grafo com BFS/DFS: unir é inserir a aresta, mas cada pergunta refaz a busca, O(V+E). Nenhuma faz as duas rápido. A última linha antecipa o resultado: O(α(n)) amortizado nas duas. Se perguntarem por que não só BFS: com ligações e perguntas intercaladas, a busca refaz o mesmo trabalho a cada pergunta.">
-  <div class="s2-l">
-    <h2>Nenhuma ideia simples faz as duas rápido</h2>
-    <div class="qa">
-      <div><h3 class="ac">O que queremos</h3><p>Unir e consultar baratos ao mesmo tempo, mesmo com milhões de elementos.</p></div>
-    </div>
-  </div>
-  <div class="s2-r">
-    <div class="tr h"><div>Abordagem</div><div>Mesmo grupo?</div><div>Unir</div></div>
-    <div class="tr"><div><b>Vetor de rótulos</b><small>unir reescreve o grupo todo</small></div><div class="c ok">O(1)</div><div class="c bad">O(n)</div></div>
-    <div class="tr"><div><b>Floresta sem cuidado</b><small>ligar sem regra cria cadeias</small></div><div class="c bad">O(n)</div><div class="c bad">O(n)</div></div>
-    <div class="tr"><div><b>Grafo + busca (BFS/DFS)</b><small>refaz a busca a cada pergunta</small></div><div class="c bad">O(V+E)</div><div class="c ok">O(1)</div></div>
-    <div class="tr us"><div><b>Union-Find</b><small>árvores baixas, um representante</small></div><div class="c ok">O(α(n))<small>amortizado</small></div><div class="c ok">O(α(n))<small>amortizado</small></div></div>
-  </div>
-</section>
-
-<!-- 4 A ESTRUTURA · Cid -->
-<section class="slide light s4n" data-who="Cid|#35D399" data-notes="CID · 2:30. Parte mais importante para refazer no papel (a arguição pode pedir). Propriedade que define a estrutura: dois elementos estão no mesmo grupo se e somente se têm a mesma raiz. Cada grupo é uma árvore; o vetor pai guarda o pai de cada elemento e a raiz aponta para si. Passo 1: 8 grupos. Passo 2: union(0,1) e union(2,3); em empate de tamanhos a raiz do segundo argumento fica sob a do primeiro. Passo 3: union(0,2), tamanhos 2 e 2, a raiz 2 fica sob a 0. Passo 4: find(3) sobe 3 → 2 → 0 e devolve 0; find(1) também dá 0, logo 1 e 3 estão no mesmo grupo. Nunca nasce ciclo: só se ligam raízes de árvores diferentes. Não existe remoção: a estrutura só funde.">
-  <div class="s4t">
-    <h2>Cada grupo é uma árvore</h2>
-    <div class="key2"><div>Mesmo grupo = mesma raiz</div><code>find(a) = find(b)</code></div>
-  </div>
-  <div class="steps">
-    <div class="st"><div><div class="n">1</div><div class="cap"><b>Início:</b> 8 grupos, cada um é a própria raiz</div></div><div class="viz" data-p="[0,1,2,3,4,5,6,7]" data-arr="1" data-r="21" data-dx="52" data-dy="62" data-gap="8" data-s="1" data-h="230"></div></div>
-    <div class="st"><div><div class="n">2</div><div class="cap"><b>union(0,1)</b> e <b>union(2,3)</b>: em empate, a 2ª raiz fica sob a 1ª</div></div><div class="viz" data-p="[0,0,2,2,4,5,6,7]" data-arr="1" data-chg="[1,3]" data-r="21" data-dx="52" data-dy="62" data-gap="8" data-s="1" data-h="230"></div></div>
-    <div class="st"><div><div class="n">3</div><div class="cap"><b>union(0,2)</b>: tamanhos 2 e 2, a raiz 2 fica sob a 0</div></div><div class="viz" data-p="[0,0,0,2,4,5,6,7]" data-arr="1" data-chg="[2]" data-r="21" data-dx="52" data-dy="62" data-gap="8" data-s="1" data-h="230"></div></div>
-    <div class="st"><div><div class="n">4</div><div class="cap"><b>find(3)</b> sobe 3 → 2 → 0 e devolve a raiz <b>0</b></div></div><div class="viz" data-p="[0,0,0,2,4,5,6,7]" data-hl="[3,2,0]" data-arr="1" data-r="21" data-dx="52" data-dy="62" data-gap="8" data-s="1" data-h="230"></div></div>
-  </div>
-  <div class="defs">
-    <p><b>find(x)</b> sobe pelos pais até a raiz. A raiz é o nome do grupo.</p>
-    <p><b>union(a, b)</b> acha as duas raízes e, se forem diferentes, liga uma sob a outra.</p>
-    <p>Só raízes de árvores diferentes se ligam: <b>nunca nasce ciclo</b>.</p>
-  </div>
-</section>
-
-<!-- 5 ALTURA · Cid -->
-<section class="slide dark s5" data-who="Cid|#35D399" data-notes="CID · 1:30. Sem regra, uma cadeia de 6 nós faz find(0) subir 5 degraus. Regra: sempre ligar a raiz da árvore menor sob a da maior. Ideia da prova: um nó só aumenta a profundidade quando sua árvore é a menor (ou empata) numa fusão; nesse momento o grupo dele ao menos dobra de tamanho. Como o grupo nunca passa de n elementos, isso acontece no máximo log2 n vezes, então a altura é no máximo log2 n. Pergunta provável: e com empate? Escolhe-se uma raiz qualquer (aqui, a do primeiro argumento) e o grupo dobra do mesmo jeito. Alternativa citada oralmente: união por rank, que usa uma estimativa da altura no lugar do tamanho.">
-  <div class="s5-l">
-    <h2>Unir por tamanho segura a altura</h2>
-    <p class="stmt">Um nó só desce um nível quando seu grupo é o menor da fusão (ou empata), e então o grupo ao menos <b>dobra</b>. Isso acontece no máximo <b>log<sub>2</sub> n</b> vezes: altura ≤ log<sub>2</sub> n.</p>
-  </div>
-  <div class="s5-r">
-    <div class="col"><div class="viz" data-p="[1,2,3,4,5,5]" data-hl="[0,1,2,3,4,5]" data-r="24" data-dy="76" data-s="1" data-h="500"></div><div class="cap"><b>Sem cuidado:</b> uma cadeia. <code>find(0)</code> sobe 5 degraus</div></div>
-    <div class="col"><div class="viz" data-p="[4,0,0,2,4,4]" data-size="1" data-r="24" data-dx="70" data-dy="88" data-s="1" data-h="500"></div><div class="cap"><span class="bad">Grande sob pequeno:</span> altura 3</div></div>
-    <div class="col win"><div class="viz" data-p="[0,0,0,2,0,4]" data-size="1" data-r="24" data-dx="70" data-dy="88" data-s="1" data-h="500"></div><div class="cap"><span class="ok">Pequeno sob grande:</span> altura 2</div></div>
-  </div>
-  <div class="deco" data-d="d" style="left:112px;top:400px;width:470px"></div>
-</section>
-
-<!-- 6 COMPRESSÃO · Cid -->
-<section class="slide light s6" data-who="Cid|#35D399" data-notes="CID · 1:00. Compressão de caminho: durante um find, todo nó visitado passa a apontar direto para a raiz. Exemplo: find(7) sobe 7 → 6 → 4 → 0; depois, 7 e 6 apontam para 0 (o 4 já apontava). Só mudam os pais dos nós do caminho; grupos e raízes continuam os mesmos. Novo find(7) ou find(6): 1 passo. O nó 5 não foi visitado e não mudou. Variantes citadas só oralmente: divisão de caminho e metade de caminho, que fazem o mesmo em uma passada, sem recursão.">
-  <h2>Compressão: quem sobe ajuda os outros</h2>
-  <div class="cmp">
-    <div><div class="viz" data-p="[0,0,0,2,0,4,4,6]" data-hl="[7,6,4,0]" data-arr="1" data-r="30" data-dx="88" data-dy="92" data-h="380"></div><div class="cap"><b>Antes:</b> <code>find(7)</code> sobe 7 → 6 → 4 → 0, três degraus</div></div>
-    <div class="mid"><div class="ar"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 26h34M28 11l15 15-15 15"/></svg></div><code>find(7)</code></div>
-    <div><div class="viz" data-p="[0,0,0,2,0,4,0,0]" data-hl="[7,6,4,0]" data-arr="1" data-chg="[6,7]" data-r="30" data-dx="88" data-dy="92" data-h="380"></div><div class="cap"><b>Depois:</b> 7, 6 e 4 ligados direto à raiz 0</div></div>
-  </div>
-  <p class="stmt">Só mudam os pais dos nós do caminho: os grupos e as raízes continuam iguais. Novo <code>find(7)</code> ou <code>find(6)</code>: <b class="ok">1 passo</b>. O nó 5 não foi visitado e fica para a próxima consulta.</p>
-  <div class="deco" data-d="c" style="right:112px;top:28px;width:240px"></div>
-</section>
-
-<!-- 7 DESEMPENHO · Cid -->
-<section class="slide light s7" data-who="Cid|#35D399" data-notes="CID · 1:00. Ler as barras de cima para baixo. Ingênua: O(n) por operação no pior caso. Só união por tamanho: altura no máximo log2 n, ou seja, O(log n) (até 19 com n = 1 milhão). Só compressão: O(log n) amortizado. As duas juntas: O(α(n)) amortizado. Duas coisas a deixar claras. 1) Amortizado: é a média sobre uma sequência de m operações, no total O(m·α(n)); um find isolado ainda pode custar O(log n). 2) α(n) é a inversa da função de Ackermann e cresce extremamente devagar: α(n) ≤ 3 até n = 2047, e vale 4 até números com mais de 600 dígitos. Na prática, é uma constante pequena. Comparação: vetor de rótulos pode chegar a 10^12 passos em 10^6 uniões de 10^6 elementos; aqui a ordem é 4·10^6. Memória O(n).">
-  <div class="s7-l">
-    <h2>Com as duas, o custo é quase constante</h2>
-    <div class="bars">
-      <div class="br"><div class="top"><div class="lb">Ingênua<small>sem otimização</small></div><div class="vl">O(n) ≈ 10<sup>6</sup></div></div><div class="t"><i style="width:100%;background:#FF7A59"></i></div></div>
-      <div class="br"><div class="top"><div class="lb">Só união por tamanho<small>altura ≤ log<sub>2</sub> n</small></div><div class="vl">O(log n) ≤ 19</div></div><div class="t"><i style="width:22%;background:#5CC8FF"></i></div></div>
-      <div class="br"><div class="top"><div class="lb">Só compressão<small>amortizado</small></div><div class="vl">O(log n)</div></div><div class="t"><i style="width:22%;background:#5CC8FF"></i></div></div>
-      <div class="br"><div class="top"><div class="lb ac">As duas juntas<small>amortizado</small></div><div class="vl ac">O(α(n)) ≤ 4</div></div><div class="t"><i style="width:10%;background:var(--ac)"></i></div></div>
-    </div>
-    <p class="note">Passos por operação com n = 1 milhão de elementos, em escala logarítmica.</p>
-  </div>
-  <aside class="s7-r">
-    <div><div class="hero">α(n) ≤ 4</div><p class="sp"><b>Cresce extremamente devagar.</b> α(n) ≤ 3 até n = 2047, e vale 4 até números com mais de 600 dígitos. É a inversa da função de Ackermann.</p></div>
-    <div><h3>Custo amortizado</h3><p>O(α(n)) é a média sobre m operações: O(m·α(n)) no total. Um <code>find</code> isolado ainda pode custar O(log n).</p></div>
-    <div><h3>Contra o vetor de rótulos</h3><p>10<sup>6</sup> uniões em 10<sup>6</sup> elementos: até <b>10<sup>12</sup></b> passos lá, ordem de <b>4·10<sup>6</sup></b> aqui. Memória: O(n).</p></div>
-  </aside>
-  <div class="deco" data-d="a" style="left:112px;bottom:96px;width:300px"></div>
-</section>
-
-<!-- 8 APLICAÇÕES · Rafael -->
-<section class="slide light s8n" data-who="Rafael|#FF8FB8" data-notes="RAFAEL · 3:00. Prioridade: Kruskal e componentes conexas, depois as duas aplicações curtas. Kruskal: ordena as arestas por peso; para cada uma, dois find nas pontas. Raízes diferentes: aceita e faz union. Mesma raiz: a aresta fecharia um ciclo, rejeita. No desenho: 5 aceitas (pesos 1, 2, 3, 5, 7), 3 rejeitadas (4, 6, 8), peso total 18; o mesmo grafo está na aba Kruskal do visualizador. Componentes conexas: um union por ligação; o contador começa em 7 e cai 1 a cada união que juntou; o fim é 3 componentes, e a ligação (2,0) é rejeitada porque fecharia ciclo. Percolação: nó virtual no topo e na base, e find(topo) = find(base) responde se a água atravessa. Equações de igualdade: a==b vira union; depois, cada a!=b com mesma raiz é contradição. Em todas, a propriedade usada é a mesma: mesma raiz, mesmo grupo. Obs.: Union-Find detecta ciclo só em grafo não direcionado.">
-  <h2>A pergunta é sempre: já estão ligados?</h2>
-  <div class="apps">
-    <div class="ap">
-      <h3>Algoritmo de Kruskal</h3>
-      <p>Árvore geradora mínima: percorre as arestas da mais barata à mais cara e aceita só a que liga grupos diferentes.</p>
-      <div class="kr">
-        <svg viewBox="0 0 650 290" style="width:100%;height:auto" font-family="Hanken Grotesk,sans-serif">
-          <g stroke-linecap="round" style="stroke:var(--fg)">
-            <line x1="80" y1="145" x2="230" y2="55" stroke-width="7"/><line x1="230" y1="235" x2="420" y2="235" stroke-width="7"/><line x1="230" y1="55" x2="230" y2="235" stroke-width="7"/><line x1="420" y1="235" x2="420" y2="55" stroke-width="7"/><line x1="420" y1="55" x2="570" y2="145" stroke-width="7"/>
-          </g>
-          <g stroke-linecap="round" style="stroke:var(--bad)" stroke-width="4" stroke-dasharray="9 9">
-            <line x1="80" y1="145" x2="230" y2="235"/><line x1="230" y1="55" x2="420" y2="55"/><line x1="420" y1="235" x2="570" y2="145"/>
-          </g>
-          <g style="fill:var(--bg)"><rect x="121" y="72" width="28" height="26" rx="8"/><rect x="303" y="242" width="28" height="26" rx="8"/><rect x="195" y="132" width="28" height="26" rx="8"/><rect x="406" y="132" width="28" height="26" rx="8"/><rect x="492" y="72" width="28" height="26" rx="8"/><rect x="114" y="192" width="28" height="26" rx="8"/><rect x="309" y="30" width="28" height="26" rx="8"/><rect x="506" y="192" width="28" height="26" rx="8"/></g>
-          <g font-size="21" font-weight="800" text-anchor="middle"><g style="fill:var(--fg)"><text x="135" y="92">1</text><text x="317" y="262">2</text><text x="209" y="152">3</text><text x="420" y="152">5</text><text x="506" y="92">7</text></g><g style="fill:var(--bad)"><text x="128" y="212">4</text><text x="323" y="50">6</text><text x="520" y="212">8</text></g></g>
-          <g fill="#FFC233"><circle cx="80" cy="145" r="25"/><circle cx="230" cy="55" r="25"/><circle cx="230" cy="235" r="25"/><circle cx="420" cy="235" r="25"/><circle cx="420" cy="55" r="25"/><circle cx="570" cy="145" r="25"/></g>
-          <g fill="#141A3D" font-size="23" font-weight="800" text-anchor="middle"><text x="80" y="153">A</text><text x="230" y="63">B</text><text x="230" y="243">C</text><text x="420" y="243">D</text><text x="420" y="63">E</text><text x="570" y="153">F</text></g>
-        </svg>
-        <div class="krr">
-          <div class="chips"><span class="chip a">1</span><span class="chip a">2</span><span class="chip a">3</span><span class="chip x">4</span><span class="chip a">5</span><span class="chip x">6</span><span class="chip a">7</span><span class="chip x">8</span></div>
-          <div class="cap">Pesos em ordem: <b>5 aceitas</b>, <b class="bad">3 rejeitadas</b>, peso total <b>18</b>. No fim, uma só raiz.</div>
-          <div class="prop">Mesma raiz nas pontas = a aresta fecharia um ciclo.</div>
+<!-- ============ ABA 1 ============ -->
+<div class="sec on only-after" id="free">
+  <div class="ws">
+    <aside class="side">
+      <div class="card guide" id="guide">
+        <div class="gdots" id="gdots"></div>
+        <div class="gp" id="gp"></div>
+        <h3 id="gt"></h3>
+        <p class="gd" id="gd"></p>
+        <p class="ga" id="ga"></p>
+        <div class="gbtns"><button class="b" id="gPrev">← Voltar</button><button class="b p big" id="gBtn"></button></div>
+      </div>
+      <div class="card" id="sbox">
+        <h3>Operações</h3>
+        <div class="row"><code>find(</code><input aria-label="valor do find" type="number" id="fx" value="0" min="0"><code>)</code><button class="b p" id="bFind">find</button></div>
+        <div class="hint">Sobe pelos pais até a raiz.</div>
+        <div class="row"><code>union(</code><input aria-label="primeiro valor do union" type="number" id="ua" value="0" min="0"><code>,</code><input aria-label="segundo valor do union" type="number" id="ub" value="1" min="0"><code>)</code><button class="b p" id="bUnion">union</button></div>
+        <div class="hint">Junta os dois grupos.</div>
+        <div class="sep"></div>
+        <h3 class="h3b">Compressão</h3>
+        <input type="checkbox" id="oSize" aria-label="união por tamanho" checked hidden>
+        <label><input type="checkbox" id="oComp" checked> Compressão de caminho</label>
+        <div class="hint">Depois do find, o caminho todo aponta direto para a raiz.</div>
+        <div class="sep"></div>
+        <h3 class="h3b">Exemplos</h3>
+        <div class="row sm"><button class="b" id="pEx">Exemplo dos slides</button></div>
+        <div class="hint">Monta o estado do slide 6, pronto para o find(7).</div>
+        <div class="row sm"><button class="b" id="bRand">🎲 Exemplo aleatório</button><button class="b" id="bPause">⏸ Pausar</button><button class="b" id="bStop">■ Parar</button></div>
+        <div class="row sm" id="rnd2"><button class="b" id="bBack">◀ Voltar</button><button class="b" id="bNext">Passar ▶</button></div>
+        <label class="spd">Velocidade <select aria-label="velocidade" id="spd"><option value="0.5">0,5× lento</option><option value="1" selected>1× normal</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4× rápido</option></select></label>
+        <div class="hint">Faz unions ao acaso, avisando cada um antes de fazer.</div>
+        <div class="sep"></div>
+        <h3 class="h3b">Histórico</h3>
+        <div class="row sm"><button class="b" id="bUndo">↶ Desfazer</button><button class="b" id="bRedo">↷ Refazer</button></div>
+        <div class="row sm"><select aria-label="quantidade de elementos" id="n"></select> elementos <button class="b" id="bReset">Reiniciar</button></div>
+      </div>
+    </aside>
+    <section class="mid">
+      <div class="stats">
+        <div class="stat">Grupos<b id="sG">0</b></div>
+        <div class="stat">Altura máxima<b id="sH">0</b></div>
+        <div class="stat">Passos de find<b id="sS">0</b></div>
+      </div>
+      <div class="card board">
+        <div class="now" id="now" aria-live="polite"></div>
+        <div class="view" id="view"><span>Mostrar</span><button data-v="both">Antes e depois</button><button data-v="after" class="on">Só o resultado</button></div>
+        <div class="ba"><div class="pane"><h4 id="bTitle">Antes</h4><div id="bforest"></div><div id="barr"></div></div><div class="pane"><h4>Depois</h4><div id="forest"></div><div id="arr"></div></div></div>
+        <div class="leg2">
+          <div class="hint leg"><span><i style="background:#FFC233;box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--fg)"></i>anel branco = raiz</span><span><i style="background:linear-gradient(90deg,#35D399,#5CC8FF)"></i>cor = grupo</span><span><i style="background:#FFC233;border-radius:5px"></i>amarelo no vetor = alterado</span></div>
+          <div class="hint leg"><span><i class="rg" style="--c:#E79BFF"></i><b style="color:#E79BFF">lilás</b>: caminho do find / raiz que vai para baixo</span><span><i class="rg" style="--c:#8DF5C4"></i><b style="color:#8DF5C4">verde</b>: raiz que fica</span><span><i class="rg" style="--c:#FF2D55"></i><b style="color:#FF2D55">vermelho</b>: raiz encontrada</span></div>
         </div>
       </div>
-    </div>
-    <div class="ap">
-      <h3>Componentes conexas</h3>
-      <p>Para cada ligação, <code>union</code>. No fim, cada raiz é uma componente. O contador começa em n e cai 1 a cada união que juntou.</p>
-      <svg viewBox="0 0 520 250" style="width:100%;height:auto" font-family="Hanken Grotesk,sans-serif">
-        <g stroke-linecap="round" stroke-width="7" style="stroke:var(--fg)"><line x1="60" y1="125" x2="150" y2="45"/><line x1="150" y1="45" x2="150" y2="205"/><line x1="300" y1="60" x2="420" y2="60"/><line x1="300" y1="190" x2="420" y2="190"/></g>
-        <line x1="150" y1="205" x2="60" y2="125" stroke-width="4" stroke-dasharray="9 9" stroke-linecap="round" style="stroke:var(--bad)"/>
-        <g class="nt" font-size="24"><circle cx="60" cy="125" r="26" fill="#FFC233"/><circle cx="150" cy="45" r="26" fill="#FFC233"/><circle cx="150" cy="205" r="26" fill="#FFC233"/><circle cx="300" cy="60" r="26" fill="#FF8FB8"/><circle cx="420" cy="60" r="26" fill="#FF8FB8"/><circle cx="300" cy="190" r="26" fill="#A58CFF"/><circle cx="420" cy="190" r="26" fill="#A58CFF"/></g>
-        <g class="nt" font-size="24"><text x="60" y="133">0</text><text x="150" y="53">1</text><text x="150" y="213">2</text><text x="300" y="68">3</text><text x="420" y="68">4</text><text x="300" y="198">5</text><text x="420" y="198">6</text></g>
-      </svg>
-      <div class="chips"><span class="chip a">7 grupos</span><span class="chip a">→ 3 componentes</span><span class="chip x">(2,0) fecha ciclo</span></div>
-      <div class="prop">Cada raiz = uma componente.</div>
-    </div>
+    </section>
+    <aside class="card logc" id="rcol">
+      <div class="rseg" id="rseg" role="tablist"><button type="button" class="on" data-r="log" role="tab">Registro</button><button type="button" data-r="code" role="tab"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Código Python</button></div>
+      <div id="logpane"><div id="log"></div></div>
+      <div id="codepane" hidden>
+        <div class="code" id="code" aria-label="Código Python do Union-Find"></div>
+        <div class="repl" id="repl"></div>
+        <div class="cnote" id="cnote" aria-live="polite"></div>
+      </div>
+    </aside>
   </div>
-  <div class="minis">
-    <p><b>Percolação:</b> com um nó virtual no topo e outro na base, <code>find(topo) = find(base)</code> diz se a água atravessa a grade.</p>
-    <p><b>Equações de igualdade:</b> <code>a==b</code> vira <code>union</code>. Um <code>a!=b</code> com a mesma raiz é contradição.</p>
-  </div>
-  <div class="deco" data-d="b" style="right:112px;top:34px;width:240px"></div>
-</section>
+</div>
 
-<!-- 9 DEMO · Rafael -->
-<section class="slide dark s9" data-who="Rafael|#FF8FB8" data-notes="RAFAEL · 2:00. Abram o visualizador pela tecla V (ou pelo botão da lateral, que só aparece neste slide); Esc ou o botão Voltar aos slides retorna ao slide 9. O visualizador guarda onde você estava (mesmo com F5 ou ao voltar aos slides); Reiniciar começa do zero. Testem antes. 1) Union: abra a aba Teste você mesmo e clique em Exemplo dos slides (8 elementos, união por tamanho, sem compressão). Mostre o quadro Antes e o quadro Depois de union(3,7): pai antes [0,0,0,2,4,4,4,6], depois [0,0,0,2,0,4,4,6]; dois grupos de tamanho 4 viram um. 2) Find: com a compressão desligada, find(7) sobe 7, 6, 4, 0: 3 passos, e o vetor não muda. 3) Compressão: marque Compressão de caminho e repita find(7): pai[6] e pai[7] viram 0; outro find(7) custa 1 passo. 4) Caso real: aba Caso real: Kruskal, Próxima aresta algumas vezes, lendo os dois find e a decisão.">
-  <h2>Demonstração ao vivo no visualizador</h2>
-  <div class="dm">
-    <div style="--pc:#FFC233"><span class="k">1</span><h3>Union</h3><p>Aba <b>Teste você mesmo</b>, botão <b>Exemplo dos slides</b>. Compare o vetor <code>pai</code> antes e depois de <code>union(3,7)</code>: dois grupos de 4 viram um.</p></div>
-    <div style="--pc:#35D399"><span class="k">2</span><h3>Find</h3><p>Compressão desligada: <code>find(7)</code> sobe 7 → 6 → 4 → 0, <b>3 passos</b>. O vetor não muda.</p></div>
-    <div style="--pc:#FF8FB8"><span class="k">3</span><h3>Compressão</h3><p>Ligue-a e repita <code>find(7)</code>: <code>pai[6]</code> e <code>pai[7]</code> passam a 0. Outro <code>find(7)</code>: <b>1 passo</b>.</p></div>
-    <div style="--pc:#5CC8FF"><span class="k">4</span><h3>Caso real: Kruskal</h3><p>Aba <b>Kruskal</b>, <b>Próxima aresta</b>: 8 arestas, 5 aceitas, 3 rejeitadas, peso <b>18</b>.</p></div>
+<!-- ============ ABA 2 ============ -->
+<div class="sec" id="kr">
+  <div class="ws kws">
+    <section class="card board kg">
+      <h3>Grafo das cidades</h3>
+      <p class="hint">Ligar as 6 cidades gastando o mínimo, sem fechar ciclo. O número na linha é o custo.</p>
+      <div id="kgraph"></div>
+      <div class="row kctl">
+        <button class="b" id="kBack">◀ Voltar</button>
+        <button class="b p" id="kNext">Passar ▶</button>
+        <button class="b" id="kAuto">▶ Automático</button>
+        <button class="b" id="kReset">Reiniciar</button>
+        <label class="spd" style="margin:0 0 0 8px">Velocidade <select aria-label="velocidade" id="kspd"><option value="0.5">0,5× lento</option><option value="1" selected>1× normal</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4× rápido</option></select></label>
+      </div>
+      <div class="hint" style="text-align:center"><b>Dica:</b> clique numa aresta para decidir você mesmo, em qualquer ordem.</div>
+      <div class="hint leg"><span><b class="lw">linha branca</b> = aceita</span><span class="lr">vermelho tracejado = rejeitada</span><span class="lb">azul tracejado = próxima</span></div>
+    </section>
+    <section class="card board kf"><h3>Estrutura Union-Find <span class="sub2">com as duas otimizações</span></h3><div id="kforest"></div><div id="karr"></div></section>
+    <section class="kt">
+      <div class="stats">
+        <div class="stat">Arestas aceitas<b id="kA">0</b></div>
+        <div class="stat">Peso total<b id="kW">0</b></div>
+      </div>
+      <div class="card kd">
+        <h3>Decisão por aresta</h3>
+        <div class="kscroll"><table class="k"><thead><tr><th>#</th><th>Aresta</th><th>Peso</th><th>find(u) · find(v)</th><th>Decisão</th></tr></thead><tbody id="kbody"></tbody></table></div>
+        <div class="hint" id="kmsg">Passe aresta por aresta.</div>
+      </div>
+    </section>
   </div>
-  <div class="tool"><h3>Tecla V</h3><p>Abre o visualizador (ou o botão na lateral). <code>Esc</code> ou “Voltar aos slides” retorna a este slide. Funciona sem internet.</p></div>
-</section>
-
-<!-- 10 FECHAMENTO · Rafael -->
-<section class="slide light s10" id="fim" data-who="Rafael|#FF8FB8" data-notes="RAFAEL · 1:00. Respondam a pergunta do professor. Resolve melhor: manter grupos que só se fundem e responder mesmo grupo? em tempo amortizado quase constante, com memória O(n). Custo: não desfaz uniões, não lista os membros de um grupo e não dá o caminho entre dois elementos (para isso, BFS/DFS). Use quando só há fusões e muitas consultas; não use quando precisa remover ou desfazer. ANTES DE APRESENTAR: confirmem a declaração de uso de IA. O slide declara o uso do Claude para estudo, documentação de apoio, roteiro e construção do HTML e do visualizador. Se vocês usaram outras ferramentas, acrescentem; omitir configura desonestidade acadêmica, segundo o PDF. Referências: CLRS, Sedgewick e Wayne (seção 1.5), Tarjan 1975.">
-  <h2>Quase constante, sem desfazer nem listar</h2>
-  <div class="use">
-    <div style="--c:var(--ok)"><h3>Use quando</h3><p>Os grupos só se fundem, há muitas perguntas “mesmo grupo?” e as ligações chegam aos poucos.</p></div>
-    <div style="--c:var(--bad)"><h3>Não use quando</h3><p>Precisa remover ou desfazer uniões, listar os membros de um grupo ou achar o caminho entre dois elementos. Para caminho, BFS ou DFS.</p></div>
-  </div>
-  <div class="band">
-    <div><h3>Uso de IA</h3><p>Claude (Anthropic): estudo do tema, documentação de apoio, organização do roteiro e construção dos slides em HTML e do visualizador interativo.</p></div>
-    <div><h3>Referências</h3><p>CORMEN; LEISERSON; RIVEST; STEIN. <i>Introduction to Algorithms</i>, capítulo sobre Disjoint Sets.<br>SEDGEWICK; WAYNE. <i>Algorithms</i>, 4ª ed., seção 1.5.<br>TARJAN, R. E. <i>J. ACM</i>, 22(2), 1975.</p></div>
-  </div>
-  <div class="deco" data-d="a" style="right:112px;top:30px;width:240px"></div>
-</section>
+</div>
 
 </main>
-
-<div class="notes" id="notes"></div>
-<div class="nav" id="navL"><button id="prev" aria-label="Slide anterior">←</button></div>
-<button id="fmt" type="button" style="display:none">Formato celular</button>
-<a class="vz" id="vz" href="../visualizador/visualizador.html">Abrir visualizador<small>tecla V</small></a>
-<div class="nav" id="navR"><button id="next" aria-label="Próximo slide">→</button></div>
-
 <script src="js/app.js"></script>
 </body>
 </html>

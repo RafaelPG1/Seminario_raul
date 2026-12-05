@@ -114,6 +114,7 @@ function render(){
   let g=0,h=0;
   for(let i=0;i<s.par.length;i++){ if(s.par[i]===i)g++; h=Math.max(h,depth(s,i)); }
   $('#sG').textContent=g;$('#sH').textContent=h;$('#sS').textContent=steps;if(typeof updOps==='function'&&hist.length)updOps();
+  renderCode();
 }
 function renderBefore(){
   const t=$('#bTitle'),h=$('#bforest'),a=$('#barr');
@@ -123,7 +124,7 @@ function renderBefore(){
   a.innerHTML=arrHTML(before.par,[]);
 }
 function snap(label){before={par:s.par.slice(),sz:s.sz.slice()};bLabel=label;renderBefore();}
-function reset(n){
+function reset(n){codeAct=null;
   play('#forest');$('#forest')._af=null;
   if(n) {N=n;sel.value=n;} else N=+sel.value;
   s=mkState(N);steps=0;hl=[];changed=[];before=null;renderBefore();$('#log').innerHTML='';
@@ -148,7 +149,7 @@ function updOps(){
 }
 ['#fx','#ua','#ub'].forEach(id=>$(id).addEventListener('input',updOps));
 function hBtns(){if(busy)return;updOps();$('#bBack').disabled=hi<=0;$('#bUndo').disabled=hi<=0;$('#bRedo').disabled=hi>=hist.length-1;}
-function hGo(i){
+function hGo(i){codeAct=null;
   if(i<0||i>=hist.length)return;
   hi=i;const h=hist[i];
   N=h.N;sel.value=N;s={par:h.par.slice(),sz:h.sz.slice()};steps=h.steps;hlKind=h.hlKind||'';hl=h.hl.slice();changed=h.changed.slice();before=h.before;bLabel=h.bLabel;
@@ -162,7 +163,7 @@ function rndUI(on){$('#rnd2').style.display=on?'':'none';$('#bRand').style.displ
 rndUI(false);
 function cancelRnd(){if(!rnd)return;rskip=false;rnd=false;paused=false;rndId++;busy=false;rndUI(false);setBtns(false);}
 /* espera ms; 'stop' se parou, 'paused' se houve pausa no meio, senão 'ok' */
-let speed=1;
+var codeAct=null;let speed=1;
 function setSpeed(v){speed=+v;delay=Math.round(650/speed);['#spd','#kspd'].forEach(id=>{if($(id))$(id).value=String(v);});}
 ['#spd','#kspd'].forEach(id=>$(id).addEventListener('change',e=>setSpeed(e.target.value)));
 let rskip=false,racting=false;
@@ -186,6 +187,7 @@ function announce(a,b){
   setv('#ua',a);setv('#ub',b);
   const ra=rootS(a),rb=rootS(b),sa=s.sz[ra],sb=s.sz[rb];
   const lo=(!bySize||sa<sb)?ra:rb;hl=[lo,lo===ra?rb:ra];hlKind='';changed=[];render();
+  codeAct={m:'union',keys:new Set(['u0']),call:'uf.union('+a+', '+b+')',res:'…',note:'<b>Próximo:</b> vai chamar union('+a+', '+b+').'};renderCode();
   say('<b>Próximo:</b> union('+a+','+b+'). Raízes '+ra+' (tam '+sa+') e '+rb+' (tam '+sb+'): '+(!bySize?'a 1ª entra sob a 2ª.':sa===sb?'empate, a 2ª entra sob a 1ª.':'o menor entra sob o maior.'));
 }
 /* Voltar / Passar: pausam o exemplo e andam um union de cada vez */
@@ -237,27 +239,83 @@ function readNode(id){
 async function opFind(x){
   const p=pathOf(s,x),r=p[p.length-1];
   steps+=p.length-1;hl=p;hlKind='find';changed=[];render();
+  codeSet('find',comp?['f0','f1']:['f1','f2'],'Sobe pelos pais: <b>'+p.join(' → ')+'</b>'+(p.length>1?' · a raiz é '+r+'.':' · já é a raiz.'));
   await sleep(delay);
   let ch=[];
   if(comp){ ch=p.filter(v=>v!==r&&s.par[v]!==r); p.forEach(v=>{s.par[v]=r;}); changed=ch; }
   render();
+  codeSet('find',comp?['f2','f3']:['f3'],comp?(ch.length?'Na volta, cada nó aponta para a raiz: <b>'+ch.map(v=>'pai['+v+'] = '+r).join(', ')+'</b>.':'Nada a comprimir: o caminho já era curto.'):'Devolve a raiz <b>'+r+'</b>. O vetor não muda.',{res:String(r)});
   return {r:r,p:p,ch:ch};
 }
 async function doFind(x){
-  snap('find('+x+')');
+  snap('find('+x+')');codeAct={m:'find',keys:new Set(),call:'uf.find('+x+')',res:'…',note:''};
   const res=await opFind(x);
   say('<b>find('+x+')</b>: '+res.p.join(' → ')+' · '+(res.p.length-1)+' passo(s)'+(comp&&res.ch.length?' · <span class="ac">compressão:</span> '+res.ch.join(', ')+' agora apontam direto para '+res.r:''));
   return res;
 }
 async function doUnion(a,b){
-  snap('union('+a+','+b+')');
+  snap('union('+a+','+b+')');codeAct={m:'union',keys:new Set(),call:'uf.union('+a+', '+b+')',res:'…',note:''};
   const ra=pathOf(s,a).pop(),rb=pathOf(s,b).pop();
-  if(ra===rb){say('<b>union('+a+','+b+')</b>: já estão no mesmo grupo.');return;}
+  if(ra===rb){codeSet('union',['u1','u2','u3'],'As duas raízes são <b>'+ra+'</b>: já estão juntos, devolve False.',{res:'False'});say('<b>union('+a+','+b+')</b>: já estão no mesmo grupo.');return;}
+  const sw=bySize&&s.sz[ra]<s.sz[rb];
   const l=link(s,ra,rb,bySize);
   changed=[l.child];hl=[l.child,l.parent];hlKind='';render();
+  codeSet('union',['u1'].concat(bySize?(sw?['u4','u5']:['u4']):[],['u6','u7','u8']),'Raízes <b>'+ra+'</b> e <b>'+rb+'</b> → <b>pai['+l.child+'] = '+l.parent+'</b>, tam['+l.parent+'] = '+s.sz[l.parent]+'.',{res:'True'});
   say('<b>union('+a+','+b+')</b>: '+l.child+' fica sob '+l.parent+(bySize?(s.sz[l.child]===s.sz[l.parent]-s.sz[l.child]?' (tamanhos iguais: a 2ª raiz entra sob a 1ª)':' (o menor entra sob o maior)'):'')+'.');
   await sleep(delay);
 }
+
+/* ---------- painel de código Python ---------- */
+function codeLines(){
+  const L=[],add=(m,k,t)=>L.push({m:m,k:k,t:t}),gap=()=>L.push({gap:1});
+  add('init','i0','def __init__(self, n):');add('init','i1','    self.pai = list(range(n))');add('init','i2','    self.tam = [1] * n');gap();
+  add('find','f0','def find(self, x):');
+  if(comp){add('find','f1','    if self.pai[x] != x:');add('find','f2','        self.pai[x] = self.find(self.pai[x])');add('find','f3','    return self.pai[x]');}
+  else{add('find','f1','    while self.pai[x] != x:');add('find','f2','        x = self.pai[x]');add('find','f3','    return x');}
+  gap();
+  add('union','u0','def union(self, a, b):');add('union','u1','    ra, rb = self.find(a), self.find(b)');
+  add('union','u2','    if ra == rb:');add('union','u3','        return False');
+  if(bySize){add('union','u4','    if self.tam[ra] < self.tam[rb]:');add('union','u5','        ra, rb = rb, ra');add('union','u6','    self.pai[rb] = ra');add('union','u7','    self.tam[ra] += self.tam[rb]');}
+  else{add('union','u6','    self.pai[ra] = rb');add('union','u7','    self.tam[rb] += self.tam[ra]');}
+  add('union','u8','    return True');
+  return L;
+}
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function pyColor(t){
+  return esc(t).replace(/\bdef (__init__|find|union)\b/,'<span class="k">def</span> <span class="f">$1</span>')
+    .replace(/\b(if|while|return)\b/g,'<span class="k">$1</span>')
+    .replace(/\b(self)\b/g,'<span class="s">$1</span>')
+    .replace(/\b(True|False)\b/g,'<span class="k">$1</span>')
+    .replace(/\b(list|range)\b/g,'<span class="b">$1</span>')
+    .replace(/(?<![\w"#])(\d+)(?![\w"])/g,'<span class="n">$1</span>');
+}
+function codeSet(m,keys,note,extra){
+  const keep=codeAct&&codeAct.m===m?{call:codeAct.call,res:codeAct.res}:{};
+  codeAct=Object.assign({m:m,keys:new Set(keys),note:note},keep,extra||{});renderCode();
+}
+function renderCode(){
+  const el=$('#code');if(!el||$('#codepane').hidden)return;
+  const A=codeAct,L=codeLines();let n=0,h='';
+  L.forEach(l=>{
+    if(l.gap){h+='<span class="gap"></span>';return;}
+    n++;const on=A&&A.keys.has(l.k),dim=A&&A.m!==l.m&&l.m!=='init'?' dim':(A&&l.m==='init'?' dim':'');
+    h+='<span class="cl'+(on?' on':'')+(on?'':dim)+'"><i>'+n+'</i>'+pyColor(l.t)+'</span>';
+  });
+  el.innerHTML=h;
+  const pai='pai = ['+s.par.join(', ')+']',tam='tam = ['+s.sz.join(', ')+']';
+  $('#repl').innerHTML=(A&&A.call?'<span class="p">&gt;&gt;&gt; </span><span class="call">'+esc(A.call)+'</span>\n'+(A.res?'<span class="r">'+esc(A.res)+'</span>\n':''):'<span class="m"># escolha uma operação: o código aparece aqui</span>\n')+'<span class="m">'+pai+'\n'+tam+'</span>';
+  $('#cnote').innerHTML=A&&A.note?A.note:'Use <b>find</b>, <b>union</b> ou um exemplo: as linhas em destaque são as que rodam.';
+}
+function setRTab(t){
+  const code=t==='code';
+  document.querySelectorAll('#rseg button').forEach(b=>b.classList.toggle('on',b.dataset.r===t));
+  $('#logpane').hidden=code;$('#codepane').hidden=!code;
+  $('#free .ws').classList.toggle('wcode',code);
+  rtab=t;renderCode();
+}
+var rtab='log';
+$('#rseg').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(b)setRTab(b.dataset.r);});
+$('#oComp').addEventListener('change',()=>setTimeout(renderCode,0));
 $('#oSize').onchange=e=>{bySize=e.target.checked;};
 $('#oComp').onchange=e=>{comp=e.target.checked;};
 $('#bReset').onclick=()=>{cancelRnd();run(async()=>reset());};
@@ -282,7 +340,7 @@ $('#pEx').onclick=()=>{cancelRnd();run(async()=>{
 const setv=(id,v)=>{$(id).value=v;};
 function opt(sz,cp){bySize=sz;comp=cp;$('#oSize').checked=sz;$('#oComp').checked=cp;}
 /* carrega um estado pronto (sem animar) e limpa o antes/registro */
-function loadState(par){
+function loadState(par){codeAct=null;
   const n=par.length,sz=Array(n).fill(0);
   const root=x=>{while(par[x]!==x)x=par[x];return x;};
   par.forEach((_,i)=>sz[root(i)]++);
@@ -469,7 +527,7 @@ opt(true,false);reset(8);kReset();play('#forest');
 /* salva o que estava fazendo: sobrevive ao F5 e a ir aos slides e voltar (mesma aba) */
 const SKEY='uf-viz-v1';
 function saveAll(){try{
-  const o={mode:curMode,speed,bySize,comp,ti,tdone,view:$('#free').classList.contains('only-after')?'after':'both',inp:{fx:$('#fx').value,ua:$('#ua').value,ub:$('#ub').value}};
+  const o={mode:curMode,speed,bySize,comp,ti,tdone,rtab,view:$('#free').classList.contains('only-after')?'after':'both',inp:{fx:$('#fx').value,ua:$('#ua').value,ub:$('#ub').value}};
   if(curMode==='kr'){o.kh=kh;o.khi=khi;}else{o.hist=curMode==='tour'?[cap()]:hist;o.hi=curMode==='tour'?0:hi;}
   sessionStorage.setItem(SKEY,JSON.stringify(o));}catch(e){}}
 function loadAll(){try{
@@ -480,7 +538,7 @@ function loadAll(){try{
   if(o.mode==='kr'){kh=o.kh;kGo(o.khi);}
   else{hist=o.hist;hGo(o.hi);opt(o.bySize,o.comp);ti=o.ti||0;tdone=!!o.tdone;renderTour();
     for(const k in o.inp)$('#'+k).value=o.inp[k];updOps();}
-  setMode(o.mode);
+  setMode(o.mode);setRTab(o.rtab==='code'?'code':'log');
 }catch(e){}}
 loadAll();
 setInterval(saveAll,500);
