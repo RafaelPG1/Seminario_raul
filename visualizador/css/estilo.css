@@ -174,7 +174,10 @@ table.k th{position:sticky;top:0;background:var(--card)}
 .nn .halo{fill:rgba(255,255,255,.13);stroke:rgba(255,255,255,.9);stroke-width:2;opacity:0;transform:scale(.6);transform-box:fill-box;transform-origin:center;
   transition:opacity .25s ease var(--hd,0ms),transform .6s cubic-bezier(.2,1.5,.4,1) var(--hd,0ms)}
 .nn .halo.on,.halo.on{opacity:1;transform:scale(1)}
-.nn .halo.end,.halo.end{fill:rgba(255,194,51,.08);stroke:#FFC233}
+.nn .halo.fd,.halo.fd{fill:rgba(231,155,255,.16);stroke:#E79BFF;stroke-width:3}
+.nn .halo.dn,.halo.dn{fill:rgba(231,155,255,.16);stroke:#E79BFF;stroke-width:3}
+.nn .halo.un,.halo.un{fill:rgba(141,245,196,.16);stroke:#8DF5C4;stroke-width:3}
+.nn .halo.end,.halo.end{fill:rgba(255,45,85,.18);stroke:#FF2D55;stroke-width:3}
 .ed.hot{stroke-dasharray:1;animation:draw .35s ease both;animation-delay:var(--hd,0ms)}
 @media(prefers-reduced-motion:reduce){.nn .halo{transition:opacity .2s}.ed.hot{animation:none}}
 .board select{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}

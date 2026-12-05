@@ -196,9 +196,6 @@ h1{font-family:var(--disp);font-weight:800;font-size:214px;line-height:.86;lette
 .minis p{font-size:25px;line-height:1.35;color:var(--mute)}.minis b{color:var(--fg)}
 .minis code,.ap code{font-size:.8em}
 /* visualizador sobre os slides */
-#vzov{position:fixed;inset:0;z-index:30;background:#0c1030;display:none;flex-direction:column}
-#vzov.on{display:flex}
-#vzov iframe{flex:1;border:0;width:100%;background:#F3F5F9}
 
 /* animações: entrada de cada slide, desenho das árvores e cantos vivos */
 .rv{animation:rise .8s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--i,0)*75ms)}
@@ -224,5 +221,5 @@ h1{font-family:var(--disp);font-weight:800;font-size:214px;line-height:.86;lette
  html,body{overflow:visible;height:auto;background:#fff}
  #stage{position:static;transform:none!important;height:auto;overflow:visible}
  .slide{position:relative;opacity:1!important;visibility:visible!important;height:1080px;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .nav,.notes,.timer,.vz,#vzov{display:none!important}
+ .nav,.notes,.timer,.vz{display:none!important}
 }

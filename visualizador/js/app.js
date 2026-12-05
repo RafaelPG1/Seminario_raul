@@ -19,7 +19,7 @@ function layout(par,o){
   return {pos:pos,W:(x-DX-GAP)+pad,H:2*pad+maxD*DY+extra,R:R,Y:d=>pad+extra+d*DY};
 }
 function forestSVG(par,o){
-  o=o||{};const L=layout(par,o),hl=new Set(o.hl||[]),R=L.R,n=par.length;
+  o=o||{};const L=layout(par,o),hl=new Set(o.hl||[]),ord0=(o.hl||[])[0],R=L.R,n=par.length;
   let s='<svg viewBox="0 0 '+L.W+' '+L.H+'" style="max-width:'+Math.round(L.W*2)+'px" xmlns="http://www.w3.org/2000/svg">';
   for(let i=0;i<n;i++) if(par[i]!==i){
     const a=L.pos[i],b=L.pos[par[i]],on=hl.has(i)&&hl.has(par[i]);
@@ -28,8 +28,8 @@ function forestSVG(par,o){
   for(let i=0;i<n;i++){
     const p=L.pos[i],r=par[i]===i,y=L.Y(p.d),lb=o.label?o.label(i):i;
     s+='<g class="nd" style="--d:'+i+'">';
-    if(r) s+='<circle class="rt" cx="'+p.x+'" cy="'+y+'" r="'+(R+7)+'" fill="none" style="stroke:var(--fg)" stroke-width="3"/>';
-    if(hl.has(i)) s+='<circle class="halo on" cx="'+p.x+'" cy="'+y+'" r="'+(R+12)+'"/>';
+    if(r&&!hl.has(i)) s+='<circle class="rt" cx="'+p.x+'" cy="'+y+'" r="'+(R+7)+'" fill="none" style="stroke:var(--fg)" stroke-width="3"/>';
+    if(hl.has(i)) s+='<circle class="halo on '+(o.gold?'fd':(ord0===i?'dn':'un'))+'" cx="'+p.x+'" cy="'+y+'" r="'+(R+12)+'"/>';
     s+='<circle cx="'+p.x+'" cy="'+y+'" r="'+R+'" fill="'+PAL[rootOf(par,i)%8]+'"/>';
     s+='<text class="nt" x="'+p.x+'" y="'+(y+R*0.35)+'" font-size="'+Math.round(R*0.95)+'">'+lb+'</text>';
     if(o.size&&r) s+='<text class="sz" x="'+p.x+'" y="'+(y-R-14)+'" font-size="'+Math.round(R*0.6)+'">tam '+o.size[i]+'</text>';
@@ -59,13 +59,13 @@ function animForest(host,par,o){
     c.style.stroke='none';c.setAttribute('stroke-width',0);
     /* halo de vidro, um nó de cada vez, na ordem em que o find sobe */
     const k=ord.indexOf(i),h=a.ha[i];
-    h.classList.remove('on','end');h.style.setProperty('--hd',(k*130)+'ms');
-    if(k>=0){void h.getBoundingClientRect();h.classList.add('on');if(o.gold&&ord.length>1&&k===ord.length-1)h.classList.add('end');}
-    a.rg[i].style.opacity=(r&&!h.classList.contains('end'))?1:0;
+    h.classList.remove('on','end','fd','un','dn');h.style.setProperty('--hd',(k*130)+'ms');
+    if(k>=0){void h.getBoundingClientRect();h.classList.add('on',o.gold?'fd':(k===0?'dn':'un'));if(o.gold&&ord.length>1&&k===ord.length-1)h.classList.add('end');}
+    a.rg[i].style.opacity=(r&&!h.classList.contains('on'))?1:0;
     a.sz[i].textContent=(o.size&&r)?'tam '+o.size[i]:'';
     const ke=ord.indexOf(i),on=!r&&ke>=0&&ord[ke+1]===par[i],l=a.ln[i];
     l.classList.remove('hot');
-    l.style.stroke=on?'rgba(255,255,255,.95)':'var(--edge)';l.setAttribute('stroke-width',on?5.5:4);
+    l.style.stroke=on?'#E79BFF':'var(--edge)';l.setAttribute('stroke-width',on?5.5:4);
     if(on){l.style.setProperty('--hd',(ke*130+90)+'ms');void l.getBoundingClientRect();l.classList.add('hot');}
   }
   const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,t0=performance.now();
@@ -185,7 +185,7 @@ function pickPair(){
 function announce(a,b){
   setv('#ua',a);setv('#ub',b);
   const ra=rootS(a),rb=rootS(b),sa=s.sz[ra],sb=s.sz[rb];
-  hl=[ra,rb];hlKind='';changed=[];render();
+  const lo=(!bySize||sa<sb)?ra:rb;hl=[lo,lo===ra?rb:ra];hlKind='';changed=[];render();
   say('<b>Próximo:</b> union('+a+','+b+'). Raízes '+ra+' (tam '+sa+') e '+rb+' (tam '+sb+'): '+(!bySize?'a 1ª entra sob a 2ª.':sa===sb?'empate, a 2ª entra sob a 1ª.':'o menor entra sob o maior.'));
 }
 /* Voltar / Passar: pausam o exemplo e andam um union de cada vez */
@@ -454,10 +454,8 @@ $('#kAuto').onclick=kRun;
 $('#kReset').onclick=kReset;
 
 /* voltar aos slides: fecha esta aba se foi aberta pelos slides; senão vai até eles */
-const embutido=window.parent!==window;   /* aberto dentro dos slides (V) ou sozinho? */
-/* dentro dos slides só fecha o painel; sozinho, é um link normal para a apresentação */
-$('#back').onclick=e=>{if(embutido){e.preventDefault();window.parent.postMessage({ufViz:'close'},'*');}};
-addEventListener('keydown',e=>{if(embutido&&e.key==='Escape'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();window.parent.postMessage({ufViz:'close'},'*');}});
+/* Esc = voltar aos slides (o link acima é um link normal para a apresentação) */
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))location.href=$('#back').href;});
 /* ---------- abas ---------- */
 document.querySelectorAll('.tab[data-t]').forEach(t=>t.onclick=()=>setMode(t.dataset.t));
 

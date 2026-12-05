@@ -111,8 +111,10 @@ const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.s
 const pad=n=>String(n).padStart(2,'0');let cur=0;
 const REV='h1,.lede,h2,.ops,.q,.s2g .stmt,.qrow,.s4g .s4c,.defs p,.key2,.ap,.minis p,.qa>div,.tr,.key,.ls p,.st,.col,.cmp>*,.bars .br,.hero,.s7-r h3,.s7-r p,.uc>div,.dm>div,.tool,.use>div,.band>div,.stmt,.note,.tm,.cv-f .in,.s3-l,.s8-r>*,#coverViz';
 function reveal(s){const els=[...s.querySelectorAll(REV)];els.forEach(e=>e.classList.remove('rv'));void s.offsetWidth;els.forEach((e,i)=>{e.style.setProperty('--i',i);e.classList.add('rv')});}
+let vzOK=false;
+function vzShow(){document.getElementById('vz').classList.toggle('on',vzOK&&cur===8);}
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')';
-  const m=(innerWidth-1920*k)/2,v=document.getElementById('vz');v.style.setProperty('--mw',Math.min(150,m)+'px');v.classList.toggle('on',m>=100);} /* botão só aparece se couber fora do slide */
+  const m=(innerWidth-1920*k)/2,v=document.getElementById('vz');v.style.setProperty('--mw',Math.min(150,m)+'px');vzOK=m>=100;vzShow();} /* botão: só no slide 9 e só se couber fora do slide */
 addEventListener('resize',fit);fit();
 S.forEach((s,i)=>{
   if(!s.dataset.who)return;
@@ -125,7 +127,7 @@ S.forEach((s,i)=>{
 function go(i){
   if(i>=S.length)return; /* último slide: → não faz nada (evita piscar) */
   i=Math.max(0,i); /* primeiro slide: ← reinicia a animação */
-  S[cur].classList.remove('on');cur=i;S[cur].classList.add('on');
+  S[cur].classList.remove('on');cur=i;S[cur].classList.add('on');vzShow();
   notes.innerHTML='<b>Notas do slide '+(cur+1)+':</b> '+(S[cur].dataset.notes||'—');
   reveal(S[cur]);
   if(cur===0)cover.play();else cover.stop();
@@ -135,13 +137,8 @@ function go(i){
 }
 let t0=null,tid=null;
 function tick(){const s=Math.floor((Date.now()-t0)/1000);timer.textContent=pad(Math.floor(s/60))+':'+pad(s%60);timer.style.color=s>=900?'#FF8A6B':'#FFC233';}
-const ov=document.getElementById('vzov'),vf=document.getElementById('vzf');
-function openViz(){if(!vf.getAttribute('src'))vf.src='../visualizador/index.html';ov.classList.add('on');try{vf.contentWindow.focus()}catch(e){vf.focus()}}
-function closeViz(){ov.classList.remove('on');window.focus()}
-document.getElementById('vz').addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();openViz()});
-addEventListener('message',e=>{if(e.data&&e.data.ufViz==='close')closeViz()});
-addEventListener('load',()=>setTimeout(()=>{if(!vf.getAttribute('src'))vf.src='../visualizador/index.html'},1500));
-addEventListener('keydown',e=>{const k=e.key;if(ov.classList.contains('on')){if(k==='Escape'||k==='v'||k==='V'){closeViz();e.preventDefault()}return}
+function openViz(){location.href='../visualizador/visualizador.html'}
+addEventListener('keydown',e=>{const k=e.key;
  if(e.repeat&&(k.startsWith('Arrow')||k==='PageUp'||k==='PageDown'))return;
  if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='ArrowDown'||k==='Enter'){go(cur+1);e.preventDefault()}
  else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||k==='Backspace'){go(cur-1);e.preventDefault()}
