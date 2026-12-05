@@ -20,16 +20,17 @@ function layout(par,o){
 }
 function forestSVG(par,o){
   o=o||{};const L=layout(par,o),hl=new Set(o.hl||[]),R=L.R,n=par.length;
-  let s='<svg viewBox="0 0 '+L.W+' '+L.H+'" style="max-width:'+Math.round(L.W*1.5)+'px" xmlns="http://www.w3.org/2000/svg">';
+  let s='<svg viewBox="0 0 '+L.W+' '+L.H+'" style="max-width:'+Math.round(L.W*2)+'px" xmlns="http://www.w3.org/2000/svg">';
   for(let i=0;i<n;i++) if(par[i]!==i){
     const a=L.pos[i],b=L.pos[par[i]],on=hl.has(i)&&hl.has(par[i]);
-    s+='<line class="ed" pathLength="1" x1="'+a.x+'" y1="'+L.Y(a.d)+'" x2="'+b.x+'" y2="'+L.Y(b.d)+'" style="--d:'+i+';stroke:'+(on?'var(--fg)':'var(--edge)')+'" stroke-width="'+(on?7:4)+'" stroke-linecap="round"/>';
+    s+='<line class="ed" pathLength="1" x1="'+a.x+'" y1="'+L.Y(a.d)+'" x2="'+b.x+'" y2="'+L.Y(b.d)+'" style="--d:'+i+';stroke:'+(on?'rgba(255,255,255,.95)':'var(--edge)')+'" stroke-width="'+(on?5.5:4)+'" stroke-linecap="round"/>';
   }
   for(let i=0;i<n;i++){
     const p=L.pos[i],r=par[i]===i,y=L.Y(p.d),lb=o.label?o.label(i):i;
     s+='<g class="nd" style="--d:'+i+'">';
     if(r) s+='<circle class="rt" cx="'+p.x+'" cy="'+y+'" r="'+(R+7)+'" fill="none" style="stroke:var(--fg)" stroke-width="3"/>';
-    s+='<circle cx="'+p.x+'" cy="'+y+'" r="'+R+'" fill="'+PAL[rootOf(par,i)%8]+'"'+(hl.has(i)?' style="stroke:var(--fg)" stroke-width="5"':'')+'/>';
+    if(hl.has(i)) s+='<circle class="halo on" cx="'+p.x+'" cy="'+y+'" r="'+(R+12)+'"/>';
+    s+='<circle cx="'+p.x+'" cy="'+y+'" r="'+R+'" fill="'+PAL[rootOf(par,i)%8]+'"/>';
     s+='<text class="nt" x="'+p.x+'" y="'+(y+R*0.35)+'" font-size="'+Math.round(R*0.95)+'">'+lb+'</text>';
     if(o.size&&r) s+='<text class="sz" x="'+p.x+'" y="'+(y-R-14)+'" font-size="'+Math.round(R*0.6)+'">tam '+o.size[i]+'</text>';
     s+='</g>';
@@ -39,33 +40,39 @@ function forestSVG(par,o){
 
 /* floresta animada: nós deslizam até a nova posição, arestas seguem os nós */
 function animForest(host,par,o){
-  const L=layout(par,o),n=par.length,R=L.R,hl=new Set(o.hl||[]),TW=650;
+  const L=layout(par,o),n=par.length,R=L.R,hl=new Set(o.hl||[]),ord=o.hl||[],TW=650;
   const tgt=par.map((_,i)=>({x:L.pos[i].x,y:L.Y(L.pos[i].d)})),vbT=[L.W,L.H];
   let a=host._af;
   if(!a||a.n!==n){
     let h='<svg xmlns="http://www.w3.org/2000/svg">';
     for(let i=0;i<n;i++)h+='<line class="ed" pathLength="1" stroke-linecap="round" style="--d:'+i+'"/>';
-    for(let i=0;i<n;i++)h+='<g class="nd" style="--d:'+i+'"><g class="nn"><g class="rg"><circle class="rt" r="'+(R+7)+'" fill="none" style="stroke:var(--fg)" stroke-width="3"/></g><circle class="c" r="'+R+'"/><text class="nt" y="'+(R*0.35)+'" font-size="'+Math.round(R*0.95)+'">'+(o.label?o.label(i):i)+'</text><text class="sz" y="'+(-R-14)+'" font-size="'+Math.round(R*0.6)+'"></text></g></g>';
+    for(let i=0;i<n;i++)h+='<g class="nd" style="--d:'+i+'"><g class="nn"><circle class="halo" r="'+(R+12)+'"/><g class="rg"><circle class="rt" r="'+(R+7)+'" fill="none" style="stroke:var(--fg)" stroke-width="3"/></g><circle class="c" r="'+R+'"/><text class="nt" y="'+(R*0.35)+'" font-size="'+Math.round(R*0.95)+'">'+(o.label?o.label(i):i)+'</text><text class="sz" y="'+(-R-14)+'" font-size="'+Math.round(R*0.6)+'"></text></g></g>';
     host.innerHTML=h+'</svg>';
     const q=c=>[...host.querySelectorAll(c)];
-    a=host._af={n:n,svg:host.firstChild,ln:q('line'),nn:q('.nn'),rg:q('.rg'),c:q('circle.c'),sz:q('text.sz'),pos:tgt.map(p=>({x:p.x,y:p.y})),vb:vbT.slice(),prev:par.slice(),raf:0};
+    a=host._af={n:n,svg:host.firstChild,ln:q('line'),nn:q('.nn'),rg:q('.rg'),c:q('circle.c'),ha:q('circle.halo'),sz:q('text.sz'),pos:tgt.map(p=>({x:p.x,y:p.y})),vb:vbT.slice(),prev:par.slice(),raf:0};
   }
   cancelAnimationFrame(a.raf);
   const from=a.pos.map(p=>({x:p.x,y:p.y})),vbF=a.vb.slice(),ch=par.map((p,i)=>p!==a.prev[i]);
   for(let i=0;i<n;i++){
     const r=par[i]===i,c=a.c[i];
     c.setAttribute('fill',PAL[rootOf(par,i)%8]);
-    c.style.stroke=hl.has(i)?'var(--fg)':'none';c.setAttribute('stroke-width',hl.has(i)?5:0);
-    a.rg[i].style.opacity=r?1:0;
+    c.style.stroke='none';c.setAttribute('stroke-width',0);
+    /* halo de vidro, um nó de cada vez, na ordem em que o find sobe */
+    const k=ord.indexOf(i),h=a.ha[i];
+    h.classList.remove('on','end');h.style.setProperty('--hd',(k*130)+'ms');
+    if(k>=0){void h.getBoundingClientRect();h.classList.add('on');if(o.gold&&ord.length>1&&k===ord.length-1)h.classList.add('end');}
+    a.rg[i].style.opacity=(r&&!h.classList.contains('end'))?1:0;
     a.sz[i].textContent=(o.size&&r)?'tam '+o.size[i]:'';
-    const on=!r&&hl.has(i)&&hl.has(par[i]),l=a.ln[i];
-    l.style.stroke=on?'var(--fg)':'var(--edge)';l.setAttribute('stroke-width',on?7:4);
+    const ke=ord.indexOf(i),on=!r&&ke>=0&&ord[ke+1]===par[i],l=a.ln[i];
+    l.classList.remove('hot');
+    l.style.stroke=on?'rgba(255,255,255,.95)':'var(--edge)';l.setAttribute('stroke-width',on?5.5:4);
+    if(on){l.style.setProperty('--hd',(ke*130+90)+'ms');void l.getBoundingClientRect();l.classList.add('hot');}
   }
   const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,t0=performance.now();
   (function frame(now){
     const e=ease(Math.min(1,Math.max(0,now-t0)/TW));
     a.vb=[vbF[0]+(vbT[0]-vbF[0])*e,vbF[1]+(vbT[1]-vbF[1])*e];
-    a.svg.setAttribute('viewBox','0 0 '+a.vb[0]+' '+a.vb[1]);a.svg.style.maxWidth=Math.round(a.vb[0]*1.5)+'px';
+    a.svg.setAttribute('viewBox','0 0 '+a.vb[0]+' '+a.vb[1]);a.svg.style.maxWidth=Math.round(a.vb[0]*2)+'px';
     for(let i=0;i<n;i++){a.pos[i]={x:from[i].x+(tgt[i].x-from[i].x)*e,y:from[i].y+(tgt[i].y-from[i].y)*e};a.nn[i].setAttribute('transform','translate('+a.pos[i].x+','+a.pos[i].y+')');}
     for(let i=0;i<n;i++){const l=a.ln[i],p=par[i];
       if(p===i){l.style.opacity=0;continue;}
@@ -95,14 +102,14 @@ function link(s,ra,rb,bySize){
 function depth(s,x){let d=0;while(s.par[x]!==x){x=s.par[x];d++;}return d;}
 
 /* ---------- ABA 1 ---------- */
-let N=10,s,bySize=true,comp=true,steps=0,hl=[],changed=[],busy=false,delay=650,before=null,bLabel='';
+let N=10,s,bySize=true,comp=true,steps=0,hl=[],changed=[],busy=false,delay=650,before=null,bLabel='',hlKind='';
 const FO={r:18,dx:46,dy:62,gap:14};
 const sel=$('#n');
 for(let i=4;i<=16;i++){const o=document.createElement('option');o.value=i;o.textContent=i;if(i===10)o.selected=true;sel.appendChild(o);}
 
 function say(html){const d=document.createElement('div');d.innerHTML=html;$('#log').prepend(d);$('#now').innerHTML=html;}
 function render(){
-  animForest($('#forest'),s.par,{hl:hl,size:s.sz,r:FO.r,dx:FO.dx,dy:FO.dy,gap:FO.gap});
+  animForest($('#forest'),s.par,{hl:hl,gold:hlKind==='find',size:s.sz,r:FO.r,dx:FO.dx,dy:FO.dy,gap:FO.gap});
   $('#arr').innerHTML=arrHTML(s.par,changed);
   let g=0,h=0;
   for(let i=0;i<s.par.length;i++){ if(s.par[i]===i)g++; h=Math.max(h,depth(s,i)); }
@@ -126,7 +133,7 @@ function reset(n){
 function setBtns(b){document.querySelectorAll('button.b').forEach(x=>x.disabled=b);if(!b)hBtns();}
 /* desfazer / refazer: um instantâneo por operação */
 let hist=[],hi=-1;
-function cap(){return {N,par:s.par.slice(),sz:s.sz.slice(),steps,hl:hl.slice(),changed:changed.slice(),before:before&&{par:before.par.slice(),sz:before.sz.slice()},bLabel,log:$('#log').innerHTML,now:$('#now').innerHTML};}
+function cap(){return {N,par:s.par.slice(),sz:s.sz.slice(),steps,hlKind,hl:hl.slice(),changed:changed.slice(),before:before&&{par:before.par.slice(),sz:before.sz.slice()},bLabel,log:$('#log').innerHTML,now:$('#now').innerHTML};}
 function hInit(){hist=[cap()];hi=0;hBtns();}
 function hPush(){hist=hist.slice(0,hi+1);hist.push(cap());hi=hist.length-1;hBtns();}
 function rootS(x){while(s.par[x]!==x)x=s.par[x];return x;}
@@ -140,56 +147,82 @@ function updOps(){
   $('#bUnion').title=can?'':(okA&&okB?'Os dois já estão no mesmo grupo':'Use números de 0 a '+(N-1));
 }
 ['#fx','#ua','#ub'].forEach(id=>$(id).addEventListener('input',updOps));
-function hBtns(){if(busy)return;updOps();$('#bUndo').disabled=hi<=0;$('#bRedo').disabled=hi>=hist.length-1;}
+function hBtns(){if(busy)return;updOps();$('#bBack').disabled=hi<=0;$('#bUndo').disabled=hi<=0;$('#bRedo').disabled=hi>=hist.length-1;}
 function hGo(i){
   if(i<0||i>=hist.length)return;
   hi=i;const h=hist[i];
-  N=h.N;sel.value=N;s={par:h.par.slice(),sz:h.sz.slice()};steps=h.steps;hl=h.hl.slice();changed=h.changed.slice();before=h.before;bLabel=h.bLabel;
+  N=h.N;sel.value=N;s={par:h.par.slice(),sz:h.sz.slice()};steps=h.steps;hlKind=h.hlKind||'';hl=h.hl.slice();changed=h.changed.slice();before=h.before;bLabel=h.bLabel;
   $('#log').innerHTML=h.log;$('#now').innerHTML=h.now;
   ['fx','ua','ub'].forEach(id=>{$('#'+id).max=N-1;});
   render();renderBefore();hBtns();
 }
 let rnd=false,paused=false,rndId=0;
-function rndUI(on){$('#bRand').style.display=on?'none':'';$('#bPause').style.display=$('#bStop').style.display=on?'':'none';$('#bPause').textContent='⏸ Pausar';}
+function rndEnable(){$('#bPause').disabled=$('#bStop').disabled=$('#bNext').disabled=false;$('#bBack').disabled=hi<=0;}
+function rndUI(on){$('#rnd2').style.display=on?'':'none';$('#bRand').style.display=on?'none':'';$('#bPause').style.display=$('#bStop').style.display=on?'':'none';$('#bPause').textContent='⏸ Pausar';}
 rndUI(false);
-function cancelRnd(){if(!rnd)return;rnd=false;paused=false;rndId++;busy=false;rndUI(false);setBtns(false);}
+function cancelRnd(){if(!rnd)return;rskip=false;rnd=false;paused=false;rndId++;busy=false;rndUI(false);setBtns(false);}
 /* espera ms; 'stop' se parou, 'paused' se houve pausa no meio, senão 'ok' */
-async function waitMs(my,ms){
+let speed=1;
+function setSpeed(v){speed=+v;delay=Math.round(650/speed);['#spd','#kspd'].forEach(id=>{if($(id))$(id).value=String(v);});}
+['#spd','#kspd'].forEach(id=>$(id).addEventListener('change',e=>setSpeed(e.target.value)));
+let rskip=false,racting=false;
+async function waitMs(my,ms,kind){
   let p=false;
-  for(let t=0;t<ms;t+=100){
+  for(let t=0;t<ms/speed;t+=100){
     while(paused&&rnd&&my===rndId){p=true;await sleep(100);}
     if(!rnd||my!==rndId)return 'stop';
+    if(rskip){if(kind==='ann')rskip=false;return p?'paused':'ok';}   /* Passar: pula a espera */
     await sleep(100);
   }
   return p?'paused':'ok';
 }
+function pickPair(){
+  const n=s.par.length;
+  if(new Set(s.par.map((_,i)=>rootS(i))).size<2)return null;
+  let a,b;do{a=Math.floor(Math.random()*n);b=Math.floor(Math.random()*n);}while(rootS(a)===rootS(b));
+  return [a,b];
+}
+function announce(a,b){
+  setv('#ua',a);setv('#ub',b);
+  const ra=rootS(a),rb=rootS(b),sa=s.sz[ra],sb=s.sz[rb];
+  hl=[ra,rb];hlKind='';changed=[];render();
+  say('<b>Próximo:</b> union('+a+','+b+'). Raízes '+ra+' (tam '+sa+') e '+rb+' (tam '+sb+'): '+(!bySize?'a 1ª entra sob a 2ª.':sa===sb?'empate, a 2ª entra sob a 1ª.':'o menor entra sob o maior.'));
+}
+/* Voltar / Passar: pausam o exemplo e andam um union de cada vez */
+$('#bBack').onclick=()=>{if(!rnd)return;if(!paused)$('#bPause').click();hGo(hi-1);};
+$('#bNext').onclick=()=>{
+  if(!rnd)return;
+  if(!paused){if(!racting)rskip=true;return;}   /* rodando: continua sem parar, só adianta */
+  if(hi<hist.length-1){hGo(hi+1);return;}
+  run(async()=>{
+    const pr=pickPair();if(!pr){say('<b>Fim:</b> todos no mesmo grupo.');return;}
+    announce(pr[0],pr[1]);await sleep(900);
+    await doUnion(pr[0],pr[1]);hPush();
+  });
+};
 $('#bPause').onclick=()=>{
   if(!rnd)return;
   paused=!paused;$('#bPause').textContent=paused?'▶ Continuar':'⏸ Pausar';
   if(paused){busy=false;setBtns(false);}            /* pausado: dá para fazer find, desfazer etc. */
-  else{busy=true;setBtns(true);$('#bPause').disabled=$('#bStop').disabled=false;}
+  else{busy=true;setBtns(true);rndEnable();}
 };
 $('#bStop').onclick=()=>{if(rnd){rnd=false;paused=false;}};
 $('#bRand').onclick=async()=>{
   if(rnd||busy)return;
-  const my=++rndId;rnd=true;paused=false;busy=true;setBtns(true);rndUI(true);$('#bPause').disabled=$('#bStop').disabled=false;
+  const my=++rndId;rnd=true;paused=false;rskip=false;busy=true;setBtns(true);rndUI(true);rndEnable();
   try{
     say('<b>Exemplo aleatório</b>: unions escolhidos ao acaso. Use <b>Pausar</b> para olhar com calma ou <b>Parar</b> para encerrar.');
     while(rnd&&my===rndId){
-      const n=s.par.length;
-      if(new Set(s.par.map((_,i)=>rootS(i))).size<2){say('<b>Fim:</b> todos no mesmo grupo.');break;}
-      let a,b;do{a=Math.floor(Math.random()*n);b=Math.floor(Math.random()*n);}while(rootS(a)===rootS(b));
-      setv('#ua',a);setv('#ub',b);
-      const ra=rootS(a),rb=rootS(b),sa=s.sz[ra],sb=s.sz[rb];
-      hl=[ra,rb];changed=[];render();
-      say('<b>Próximo:</b> union('+a+','+b+'). Raízes '+ra+' (tam '+sa+') e '+rb+' (tam '+sb+'): '+(!bySize?'a 1ª entra sob a 2ª.':sa===sb?'empate, a 2ª entra sob a 1ª.':'o menor entra sob o maior.'));
-      const w=await waitMs(my,1600);
+      const pr=pickPair();
+      if(!pr){say('<b>Fim:</b> todos no mesmo grupo.');break;}
+      const [a,b]=pr;announce(a,b);
+      const w=await waitMs(my,1600,'ann');
       if(w==='stop'){if(my===rndId)say('<b>Parado:</b> esse union não foi feito.');break;}
       if(w==='paused')continue;               /* o estado pode ter mudado na pausa: sorteia de novo */
-      await doUnion(a,b);
+      racting=true;await doUnion(a,b);racting=false;
       if(my!==rndId)break;
       hPush();
-      if(await waitMs(my,800)==='stop'){if(my===rndId)say('<b>Exemplo aleatório parado.</b>');break;}
+      if(await waitMs(my,800,'post')==='stop'){if(my===rndId)say('<b>Exemplo aleatório parado.</b>');break;}
     }
   }finally{if(my===rndId){rnd=false;paused=false;busy=false;rndUI(false);setBtns(false);}}
 };
@@ -203,7 +236,7 @@ function readNode(id){
 }
 async function opFind(x){
   const p=pathOf(s,x),r=p[p.length-1];
-  steps+=p.length-1;hl=p;changed=[];render();
+  steps+=p.length-1;hl=p;hlKind='find';changed=[];render();
   await sleep(delay);
   let ch=[];
   if(comp){ ch=p.filter(v=>v!==r&&s.par[v]!==r); p.forEach(v=>{s.par[v]=r;}); changed=ch; }
@@ -221,7 +254,7 @@ async function doUnion(a,b){
   const ra=pathOf(s,a).pop(),rb=pathOf(s,b).pop();
   if(ra===rb){say('<b>union('+a+','+b+')</b>: já estão no mesmo grupo.');return;}
   const l=link(s,ra,rb,bySize);
-  changed=[l.child];hl=[l.child,l.parent];render();
+  changed=[l.child];hl=[l.child,l.parent];hlKind='';render();
   say('<b>union('+a+','+b+')</b>: '+l.child+' fica sob '+l.parent+(bySize?(s.sz[l.child]===s.sz[l.parent]-s.sz[l.child]?' (tamanhos iguais: a 2ª raiz entra sob a 1ª)':' (o menor entra sob o maior)'):'')+'.');
   await sleep(delay);
 }
@@ -335,50 +368,89 @@ function setMode(m){
 const KV='ABCDEF'.split('');
 const KP=[[80,150],[230,60],[230,240],[420,240],[420,60],[570,150]];
 const KE=[[0,1,1],[2,3,2],[1,2,3],[0,2,4],[3,4,5],[1,4,6],[4,5,7],[3,5,8]];
-let ks,ki,kst,kw,ka;
+let ks,kst,kw,ka,kh=[],khi=0;
+const KMIN=18;
+function kNextIdx(){return kst.findIndex(v=>v===0);}
+function kCap(){return {par:ks.par.slice(),sz:ks.sz.slice(),kst:kst.slice(),kw,ka,body:$('#kbody').innerHTML,msg:$('#kmsg').innerHTML};}
+function kPush(){kh=kh.slice(0,khi+1);kh.push(kCap());khi=kh.length-1;}
+function kGo(i){
+  if(i<0||i>=kh.length)return;
+  khi=i;const h=kh[i];
+  ks={par:h.par.slice(),sz:h.sz.slice()};kst=h.kst.slice();kw=h.kw;ka=h.ka;
+  $('#kbody').innerHTML=h.body;$('#kmsg').innerHTML=h.msg;kRender();
+}
+const K_HELP='Passe aresta por aresta. Para cada uma: dois <code>find</code>; raízes diferentes → <code>union</code> (aceita); iguais → ciclo (rejeita).';
 function kReset(){
+  kStopAuto();
   play('#kforest');$('#kforest')._af=null;
-  ks=mkState(6);ki=0;kst=Array(KE.length).fill(0);kw=0;ka=0;
-  $('#kbody').innerHTML='';
-  $('#kmsg').innerHTML='Clique em “Próxima aresta”. Para cada aresta fazemos dois <code>find</code>: raízes diferentes → <code>union</code> (aceita); iguais → ciclo (rejeita).';
-  kRender();
+  ks=mkState(6);kst=Array(KE.length).fill(0);kw=0;ka=0;
+  $('#kbody').innerHTML='';$('#kmsg').innerHTML=K_HELP;
+  kh=[];khi=-1;kPush();kRender();
 }
 function kRoot(x){const p=pathOf(ks,x),r=p[p.length-1];p.forEach(v=>{ks.par[v]=r;});return r;}
-function kStep(){
-  if(ki>=KE.length) return;
-  const e=KE[ki],u=e[0],v=e[1],w=e[2];
+/* decide a aresta i (qualquer ordem) */
+function kDo(i){
+  if(kst[i]!==0)return;
+  const e=KE[i],u=e[0],v=e[1],w=e[2];
+  const early=kst.findIndex(x=>x===0),ooo=early!==i;   /* ooo: existe aresta mais barata ainda não decidida */
   const ru=kRoot(u),rv=kRoot(v);
   let acc=false;
   if(ru!==rv){link(ks,ru,rv,true);acc=true;kw+=w;ka++;}
-  kst[ki]=acc?1:2;
+  kst[i]=acc?1:2;
   const tr=document.createElement('tr');
-  tr.innerHTML='<td>'+(ki+1)+'</td><td>'+KV[u]+'–'+KV[v]+'</td><td>'+w+'</td><td>'+KV[ru]+' · '+KV[rv]+'</td><td class="'+(acc?'ok':'bad')+'">'+(acc?'aceita (union)':'rejeita (ciclo)')+'</td>';
+  tr.innerHTML='<td>'+(i+1)+'</td><td>'+KV[u]+'–'+KV[v]+'</td><td>'+w+'</td><td>'+KV[ru]+' · '+KV[rv]+'</td><td class="'+(acc?'ok':'bad')+'">'+(acc?'aceita (union)':'rejeita (ciclo)')+(ooo?' <small>fora de ordem</small>':'')+'</td>';
   $('#kbody').appendChild(tr);
-  ki++;
-  $('#kmsg').innerHTML='<b>'+KV[u]+'–'+KV[v]+'</b> (custo '+w+'): chefe de '+KV[u]+' é '+KV[ru]+', chefe de '+KV[v]+' é '+KV[rv]+'. '+(acc?'<span class="ok">Chefes diferentes</span>, então ligamos os dois grupos e a aresta entra.':'<span class="bad">Mesmo chefe</span>: ligar fecharia um ciclo, então a aresta é rejeitada.');
-  if(ka===KV.length-1) $('#kmsg').innerHTML='<b class="ok">Árvore geradora mínima completa:</b> '+ka+' arestas (n−1) e peso total <b>'+kw+'</b>. As arestas restantes só seriam rejeitadas.';
-  kRender();
+  let m='<b>'+KV[u]+'–'+KV[v]+'</b> (custo '+w+'): chefe de '+KV[u]+' é '+KV[ru]+', chefe de '+KV[v]+' é '+KV[rv]+'. '+(acc?'<span class="ok">Chefes diferentes</span>: ligamos os dois grupos e a aresta entra.':'<span class="bad">Mesmo chefe</span>: ligar fecharia um ciclo, então a aresta é rejeitada.');
+  if(ooo)m+=' <i>Fora da ordem: o Kruskal pegaria antes <b>'+KV[KE[early][0]]+'–'+KV[KE[early][1]]+'</b> (custo '+KE[early][2]+').</i>';
+  if(ka===KV.length-1)m='<b class="ok">Todas as cidades ligadas:</b> '+ka+' arestas e peso total <b>'+kw+'</b>. '+(kw===KMIN?'É o mínimo possível.':'O mínimo possível é <b>'+KMIN+'</b>: escolhendo sempre a mais barata, como o Kruskal faz, chega-se a ele.');
+  $('#kmsg').innerHTML=m;
+  kPush();kRender();
+}
+function kAnnounce(i){const e=KE[i];$('#kmsg').innerHTML='<b>Próxima:</b> '+KV[e[0]]+'–'+KV[e[1]]+' (custo '+e[2]+'). Pergunta: <code>find('+KV[e[0]]+')</code> e <code>find('+KV[e[1]]+')</code> dão raízes diferentes?';}
+/* automático: anuncia, espera, decide. Passar adianta sem parar */
+let kauto=false,kskip=false,kid=0,kact=false;
+function kAutoUI(){$('#kAuto').textContent=kauto?'⏸ Pausar':'▶ Automático';}
+function kStopAuto(){kauto=false;kid++;kskip=false;if($('#kAuto'))kAutoUI();}
+async function kRun(){
+  if(kauto){kauto=false;kid++;kAutoUI();return;}
+  const my=++kid;kauto=true;kskip=false;kAutoUI();
+  const wait=async(n,ann)=>{for(let t=0;t<n/speed&&kauto&&my===kid;t++){if(kskip){if(ann)kskip=false;return;}await sleep(100);}};
+  while(kauto&&my===kid){
+    const i=kNextIdx();if(i<0)break;
+    kAnnounce(i);kRender();
+    await wait(14,true);
+    if(!kauto||my!==kid)break;
+    kact=true;kDo(kNextIdx());kact=false;
+    await wait(8,false);
+  }
+  if(my===kid){kauto=false;kAutoUI();}
 }
 function kRender(){
-  let g='<svg viewBox="0 0 650 300" style="width:100%;height:auto;max-height:320px" font-family="Hanken Grotesk,sans-serif">';
+  let g='<svg viewBox="0 0 650 300" font-family="Hanken Grotesk,sans-serif">';
   KE.forEach((e,i)=>{
-    const a=KP[e[0]],b=KP[e[1]],st=kst[i],nxt=(i===ki&&st===0);
-    const col=st===1?'#141A3D':st===2?'#C8361A':nxt?'#2F3DE0':'rgba(20,26,61,.3)';
+    const a=KP[e[0]],b=KP[e[1]],st=kst[i],nxt=(i===kNextIdx());
+    const col=st===1?'#FFFFFF':st===2?'#FF7A59':nxt?'#5CC8FF':'rgba(255,255,255,.3)';
     const dash=(st===2||nxt)?' stroke-dasharray="9 9"':'';
-    g+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+col+'" stroke-width="'+(st===1?7:4)+'"'+dash+' stroke-linecap="round"/>';
+    g+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+col+'" stroke-width="'+(st===1?7:4)+'"'+dash+' stroke-linecap="round"/><line class="hit" data-i="'+i+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="transparent" stroke-width="26"/>';
     const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
-    g+='<rect x="'+(mx-15)+'" y="'+(my-15)+'" width="30" height="28" rx="9" fill="#fff"/><text x="'+mx+'" y="'+(my+6)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+(st===0&&!nxt?'#4D557D':col)+'">'+e[2]+'</text>';
+    g+='<g class="kc" data-i="'+i+'"><rect x="'+(mx-15)+'" y="'+(my-15)+'" width="30" height="28" rx="9" fill="#141A3D" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/><text x="'+mx+'" y="'+(my+6)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+(st===0&&!nxt?'#B7BEE3':col)+'">'+e[2]+'</text></g>';
   });
   KP.forEach((p,i)=>{
-    g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="25" fill="'+PAL[rootOf(ks.par,i)%8]+'" style="transition:fill .35s"/><text x="'+p[0]+'" y="'+(p[1]+8)+'" text-anchor="middle" font-size="23" font-weight="800" fill="#141A3D">'+KV[i]+'</text>';
+    g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="25" fill="'+PAL[rootOf(ks.par,i)%8]+'" stroke="#141A3D" stroke-width="4" style="transition:fill .35s"/><text x="'+p[0]+'" y="'+(p[1]+8)+'" text-anchor="middle" font-size="23" font-weight="800" fill="#141A3D">'+KV[i]+'</text>';
   });
   $('#kgraph').innerHTML=g+'</svg>';
   animForest($('#kforest'),ks.par,{label:i=>KV[i],size:ks.sz,r:22});$('#karr').innerHTML=arrHTML(ks.par,[],i=>KV[i]);
   $('#kA').textContent=ka;$('#kW').textContent=kw;
-  $('#kNext').disabled=ki>=KE.length;$('#kAll').disabled=ki>=KE.length;
+  const nx=kNextIdx();
+  $('#kNext').disabled=nx<0;$('#kAuto').disabled=nx<0&&!kauto;$('#kBack').disabled=khi<=0;
 }
-$('#kNext').onclick=kStep;
-$('#kAll').onclick=()=>{while(ki<KE.length)kStep();};
+$('#kgraph').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t)kDo(+t.dataset.i);});
+$('#kNext').onclick=()=>{
+  if(kauto){if(!kact)kskip=true;return;}   /* automático ligado: Passar adianta e segue */
+  const i=kNextIdx();if(i>=0)kDo(i);
+};
+$('#kBack').onclick=()=>{kStopAuto();kGo(khi-1);};
+$('#kAuto').onclick=kRun;
 $('#kReset').onclick=kReset;
 
 /* voltar aos slides: fecha esta aba se foi aberta pelos slides; senão vai até eles */
@@ -390,4 +462,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!/INPUT|SELECT/.test(e.targe
 /* ---------- abas ---------- */
 document.querySelectorAll('.tab[data-t]').forEach(t=>t.onclick=()=>setMode(t.dataset.t));
 
+function fit(){ /* tamanho útil da janela já descontado o zoom da página */
+  const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,R=document.documentElement;
+  R.style.setProperty('--ws',(innerHeight/z-document.querySelector('header').offsetHeight)+'px');
+  R.classList.toggle('narrow',innerWidth/z<1500);
+}
+addEventListener('resize',fit);fit();
 opt(true,false);reset(8);kReset();play('#forest');

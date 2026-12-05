@@ -70,6 +70,8 @@ table.k td{padding:10px;border-bottom:1px solid var(--rule)}
 table.k td:nth-child(2),table.k td:nth-child(4){font-family:var(--mono)}
 .ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.ac{color:var(--ac);font-weight:700}
 #kmsg{margin-top:14px;font-size:16px}
+#kgraph line.hit{cursor:pointer}#kgraph .kc{cursor:pointer}#kgraph .kc:hover rect{stroke:var(--ac);stroke-width:3}
+table.k small{color:var(--mute)}
 .guide{height:430px;display:flex;flex-direction:column}
 .guide .gd{min-height:112px}.guide .ga{min-height:68px;margin-top:6px}.guide .ga:empty{background:transparent}
 .gbtns{margin-top:auto;display:flex;gap:10px}.gbtns .b{flex:none}.gbtns .big{flex:1}
@@ -93,6 +95,92 @@ table.k td:nth-child(2),table.k td:nth-child(4){font-family:var(--mono)}
 button.b.big{padding:12px 28px;font-size:18px}
 .now{background:var(--soft);border-radius:16px;padding:14px 18px;font-size:17px;line-height:1.5;margin-bottom:6px}
 .card>.hint+.row,.card>.hint+label{margin-top:10px}
+
+/* ====== redesenho: tela única sem rolagem + quadro escuro ====== */
+header{padding:12px 28px;gap:24px}
+header h1{font-size:28px}header .sub{font-size:13px;margin-top:3px}
+.tab{padding:8px 18px;font-size:15px}.bar{height:3px}
+main{max-width:none;margin:0;padding:14px 20px 16px;height:var(--ws,auto)}
+body{overflow:hidden}
+.sec.on{height:100%}
+.ws{height:100%;display:grid;grid-template-columns:400px minmax(0,1fr) 380px;gap:16px}
+.ws>*{min-height:0}
+.ws .card{margin-bottom:0;padding:16px 20px}
+.side{overflow-y:auto;padding:2px 6px 2px 2px;margin:-2px -6px -2px -2px}
+.side .card{margin-bottom:14px}
+.side .card h3{font-size:20px;margin-bottom:6px}
+.side .h3b{margin-top:12px;font-size:17px}.side .sep{margin-top:10px}
+.side .row{margin:6px 0}.side label{margin:6px 0}
+.side .hint{font-size:13px}
+.guide{height:auto;min-height:410px}
+.mid{display:flex;flex-direction:column;gap:12px}
+.mid .stats,.kt .stats{margin:0;grid-template-columns:repeat(3,1fr);gap:12px}
+.kt .stats{grid-template-columns:repeat(2,1fr)}
+.stat{border-radius:20px;padding:10px 20px;font-size:14px}
+.stat b{font-size:34px}
+.logc{display:flex;flex-direction:column}
+.logc #log{flex:1;max-height:none;overflow:auto}
+/* quadro escuro */
+.board{background:var(--ink);border-color:var(--ink);color:#fff;
+  --fg:#fff;--mute:#B7BEE3;--edge:rgba(255,255,255,.36);--rule:rgba(255,255,255,.16);--bg:rgba(255,255,255,.07);--soft:rgba(255,255,255,.1);--code:rgba(255,255,255,.13);
+  background-image:radial-gradient(rgba(255,255,255,.075) 1.2px,transparent 1.4px);background-size:26px 26px;
+  display:flex;flex-direction:column;min-height:0;overflow:auto}
+.board h3{color:#fff}
+.board .sub2{font:500 14px var(--body);color:#B7BEE3;margin-left:8px}
+.board .now{background:rgba(255,255,255,.1);color:#fff;font-size:16px;margin-bottom:0}
+.board .pane{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.board .pane h4{color:#B7BEE3}.board .pane:last-child h4{color:#FFC233}
+.board .bempty{color:#B7BEE3}
+.board table.arr td{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
+.board table.arr td.ix{background:transparent;box-shadow:none;color:#B7BEE3}
+.board table.arr td.chg{background:#FFC233;color:var(--ink);box-shadow:none}
+.board .view button{background:transparent;border-color:rgba(255,255,255,.3);color:#fff}
+.board .view button.on{background:#FFC233;border-color:#FFC233;color:var(--ink)}
+.board button.b{color:#fff;border-color:rgba(255,255,255,.7)}
+.board button.b:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.board button.b.p{background:#FFC233;border-color:#FFC233;color:var(--ink)}
+.board button.b.p:hover:not(:disabled){background:#FFD05C}
+.board button.b.p:disabled{background:rgba(255,255,255,.25);border-color:transparent;color:#B7BEE3}
+.board .leg b.lw{color:#fff}.board .lr{color:#FF8A6E}.board .lb{color:#5CC8FF}
+.board .hint{color:#B7BEE3}
+#kgraph .kc:hover rect{stroke:#FFC233}
+/* quadros: o desenho ocupa o espaço que sobra */
+.mid .board{flex:1}
+.mid .ba{flex:1;align-content:center;margin-top:10px}
+.mid .pane{display:flex;flex-direction:column;justify-content:center}
+#forest svg,#bforest svg{max-height:max(200px,calc(var(--ws,900px) - 470px))}
+.mid .view{margin:10px 0 0}
+/* Kruskal */
+.kws{grid-template-columns:1.2fr 1fr 1fr}
+.kg,.kf{padding:18px 22px}
+.kg h3,.kf h3{font-size:22px;margin-bottom:4px}
+#kgraph{flex:1;min-height:0;display:flex;align-items:center}
+#kgraph svg{width:100%;height:auto;max-height:100%}
+.kctl{justify-content:center;margin:12px 0 6px}
+.kf #kforest{flex:1;min-height:0;display:flex;align-items:center}
+.kf #kforest svg{margin:0 auto;max-height:100%}
+.kt{display:flex;flex-direction:column;gap:12px;min-height:0}
+.kd{flex:1;display:flex;flex-direction:column;min-height:0}
+.kscroll{overflow:auto;min-height:0}
+.kd .hint{font-size:15px;margin-top:12px}
+table.k th{position:sticky;top:0;background:var(--card)}
+/* telas estreitas: volta a rolar */
+/* telas estreitas (largura já descontado o zoom): volta a rolar */
+.narrow body{overflow:auto}.narrow main{height:auto}.narrow .sec.on{height:auto}
+.narrow .ws,.narrow .kws{grid-template-columns:1fr;height:auto}
+.narrow .side{overflow:visible}.narrow .board{overflow:visible}
+.narrow #kgraph svg{max-height:none}
+/* caminho do find / raízes do union: halo de vidro, um nó por vez */
+.nn .halo{fill:rgba(255,255,255,.13);stroke:rgba(255,255,255,.9);stroke-width:2;opacity:0;transform:scale(.6);transform-box:fill-box;transform-origin:center;
+  transition:opacity .25s ease var(--hd,0ms),transform .6s cubic-bezier(.2,1.5,.4,1) var(--hd,0ms)}
+.nn .halo.on,.halo.on{opacity:1;transform:scale(1)}
+.nn .halo.end,.halo.end{fill:rgba(255,194,51,.08);stroke:#FFC233}
+.ed.hot{stroke-dasharray:1;animation:draw .35s ease both;animation-delay:var(--hd,0ms)}
+@media(prefers-reduced-motion:reduce){.nn .halo{transition:opacity .2s}.ed.hot{animation:none}}
+.board select{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
+.board select option{color:#141A3D}
+.spd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:8px 0 0}
+.spd select,.side .spd select{width:auto;font:600 14px var(--body);padding:6px 10px}
 /* animações */
 .sec.on .card,.sec.on .stat{animation:rise .7s cubic-bezier(.2,.75,.2,1) both}
 .sec.on .grid>div:nth-child(2) .card,.sec.on .grid>div:nth-child(2) .stat{animation-delay:.12s}
