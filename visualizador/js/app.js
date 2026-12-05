@@ -454,11 +454,11 @@ $('#kAuto').onclick=kRun;
 $('#kReset').onclick=kReset;
 
 /* voltar aos slides: fecha esta aba se foi aberta pelos slides; senão vai até eles */
-function voltar(e){e.preventDefault();
-  if(window.parent!==window){window.parent.postMessage({ufViz:'close'},'*');return;} /* dentro dos slides: só fecha o painel */
-  const h=$('#back').href;window.close();setTimeout(()=>{location.href=h;},150);}
-$('#back').onclick=voltar;
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!/INPUT|SELECT/.test(e.target.tagName))voltar(e);});
+const embutido=window.parent!==window;   /* aberto dentro dos slides (V) ou sozinho? */
+if(embutido)$('#home').style.display='none';
+/* dentro dos slides só fecha o painel; sozinho, é um link normal para a apresentação */
+$('#back').onclick=e=>{if(embutido){e.preventDefault();window.parent.postMessage({ufViz:'close'},'*');}};
+addEventListener('keydown',e=>{if(embutido&&e.key==='Escape'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();window.parent.postMessage({ufViz:'close'},'*');}});
 /* ---------- abas ---------- */
 document.querySelectorAll('.tab[data-t]').forEach(t=>t.onclick=()=>setMode(t.dataset.t));
 

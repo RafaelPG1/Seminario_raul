@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Union-Find · Seminário de Estruturas de Dados</title>
+<meta name="description" content="Apresentação e visualizador interativo do seminário sobre Union-Find (Disjoint Set Union).">
+<style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:700;font-display:block;src:url('apresentacao/fonts/bricolage-grotesque-700.woff2') format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:800;font-display:block;src:url('apresentacao/fonts/bricolage-grotesque-800.woff2') format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:block;src:url('apresentacao/fonts/hanken-grotesk-variavel.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:500;font-display:block;src:url('apresentacao/fonts/jetbrains-mono-500.woff2') format('woff2')}
+:root{--ink:#141A3D;--bg:#F3F5F9;--mute:#4D557D;--rule:#D3D9E8;--ac:#2F3DE0;--disp:'Bricolage Grotesque','Segoe UI',Arial,sans-serif;--body:'Hanken Grotesk','Segoe UI',Arial,sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--ink);color:#fff;font-family:var(--body);line-height:1.45;display:flex;min-height:100vh;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1.2px,transparent 1.4px);background-size:28px 28px}
+main{margin:auto;width:min(1080px,100%);padding:48px 28px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+header{grid-column:1/-1;margin-bottom:18px}
+h1{font:800 clamp(44px,7vw,84px)/.95 var(--disp);letter-spacing:-.04em}
+h1 span{color:#FFC233}
+.sub{margin-top:14px;font-size:18px;color:#B7BEE3;max-width:46ch}
+.team{margin-top:6px;font:500 14px var(--mono);color:#8C95C4}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;padding:28px 30px 26px;border-radius:28px;text-decoration:none;color:var(--ink);background:#fff;
+  transition:transform .35s cubic-bezier(.2,1.2,.4,1),box-shadow .35s ease}
+.card:hover,.card:focus-visible{transform:translateY(-4px);box-shadow:0 22px 50px -22px rgba(0,0,0,.6);outline:none}
+.card:focus-visible{box-shadow:0 0 0 4px #FFC233}
+.card:active{transform:scale(.985)}
+.card h2{font:800 34px/1.05 var(--disp);letter-spacing:-.03em}
+.card p{font-size:17px;color:var(--mute);max-width:36ch}
+.card .go{margin-top:auto;padding-top:18px;font:700 17px var(--disp);display:inline-flex;align-items:center;gap:10px}
+.card .go i{font-style:normal;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;transition:transform .35s cubic-bezier(.2,1.5,.4,1)}
+.card:hover .go i{transform:translateX(5px)}
+.card.v{background:#FFC233}
+.card.v p{color:#3B3F66}
+.keys{margin-top:4px;font:500 13px var(--mono);color:var(--mute)}
+.card.v .keys{color:#4a4a30}
+.tree{position:absolute;right:22px;top:20px;width:92px;opacity:.9}
+footer{grid-column:1/-1;margin-top:10px;font-size:13px;color:#8C95C4}
+@media(max-width:760px){main{grid-template-columns:1fr}.card{min-height:230px}}
+@media(prefers-reduced-motion:reduce){.card,.card .go i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Union<span>-</span>Find</h1>
+    <p class="sub">Que problema o Union-Find resolve melhor do que as estruturas que já conhecemos, e a que custo?</p>
+    <p class="team">Seminário de Estruturas de Dados · Unicatólica Quixadá · Everardo, Cid e Rafael</p>
+  </header>
+
+  <a class="card" href="apresentacao/index.html" id="goSlides">
+    <svg class="tree" viewBox="0 0 92 70" aria-hidden="true"><g stroke="#C8CFE6" stroke-width="3" stroke-linecap="round"><path d="M46 14 22 48M46 14 46 48M46 14 70 48"/></g><g><circle cx="46" cy="14" r="10" fill="#FFC233"/><circle cx="22" cy="52" r="9" fill="#FFC233"/><circle cx="46" cy="52" r="9" fill="#FFC233"/><circle cx="70" cy="52" r="9" fill="#FFC233"/></g></svg>
+    <h2>Apresentação</h2>
+    <p>10 slides com o problema, a estrutura, as duas otimizações, o custo e as aplicações.</p>
+    <div class="keys">← → navegam · V abre o visualizador</div>
+    <span class="go">Abrir apresentação <i>→</i></span>
+  </a>
+
+  <a class="card v" href="visualizador/index.html" id="goViz">
+    <svg class="tree" viewBox="0 0 92 70" aria-hidden="true"><g stroke="#141A3D" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"><path d="M30 14 14 48M30 14 46 48M70 14 70 48"/></g><g><circle cx="30" cy="14" r="10" fill="#2F3DE0"/><circle cx="14" cy="52" r="9" fill="#2F3DE0"/><circle cx="46" cy="52" r="9" fill="#2F3DE0"/><circle cx="70" cy="14" r="10" fill="#FF7A59"/><circle cx="70" cy="52" r="9" fill="#FF7A59"/></g></svg>
+    <h2>Visualizador</h2>
+    <p>Passo a passo, teste você mesmo (union, find, compressão) e o caso real do Kruskal.</p>
+    <div class="keys">funciona sozinho, sem internet</div>
+    <span class="go">Abrir visualizador <i>→</i></span>
+  </a>
+
+  <footer>Os dois são páginas independentes: cada uma tem o link para a outra e para esta página inicial.</footer>
+</main>
+</body>
+</html>
