@@ -466,3 +466,22 @@ function fit(){ /* tamanho útil da janela já descontado o zoom da página */
 }
 addEventListener('resize',fit);fit();
 opt(true,false);reset(8);kReset();play('#forest');
+/* salva o que estava fazendo: sobrevive ao F5 e a ir aos slides e voltar (mesma aba) */
+const SKEY='uf-viz-v1';
+function saveAll(){try{
+  const o={mode:curMode,speed,bySize,comp,ti,tdone,view:$('#free').classList.contains('only-after')?'after':'both',inp:{fx:$('#fx').value,ua:$('#ua').value,ub:$('#ub').value}};
+  if(curMode==='kr'){o.kh=kh;o.khi=khi;}else{o.hist=curMode==='tour'?[cap()]:hist;o.hi=curMode==='tour'?0:hi;}
+  sessionStorage.setItem(SKEY,JSON.stringify(o));}catch(e){}}
+function loadAll(){try{
+  const o=JSON.parse(sessionStorage.getItem(SKEY)||'null');if(!o||!['tour','free','kr'].includes(o.mode))return;
+  setSpeed(o.speed||1);
+  document.querySelectorAll('#view button').forEach(x=>x.classList.toggle('on',x.dataset.v===o.view));$('#free').classList.toggle('only-after',o.view!=='both');
+  curMode=o.mode;
+  if(o.mode==='kr'){kh=o.kh;kGo(o.khi);}
+  else{hist=o.hist;hGo(o.hi);opt(o.bySize,o.comp);ti=o.ti||0;tdone=!!o.tdone;renderTour();
+    for(const k in o.inp)$('#'+k).value=o.inp[k];updOps();}
+  setMode(o.mode);
+}catch(e){}}
+loadAll();
+setInterval(saveAll,500);
+addEventListener('pagehide',saveAll);document.addEventListener('visibilitychange',saveAll);
