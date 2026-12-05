@@ -20,7 +20,7 @@ function layout(par,o){
 }
 function forestSVG(par,o){
   o=o||{};const L=layout(par,o),hl=new Set(o.hl||[]),ord0=(o.hl||[])[0],R=L.R,n=par.length;
-  let s='<svg viewBox="0 0 '+L.W+' '+L.H+'" style="max-width:'+Math.round(L.W*2)+'px" xmlns="http://www.w3.org/2000/svg">';
+  let s='<svg viewBox="0 0 '+L.W+' '+L.H+'" style="max-width:'+Math.round(L.W*3.4)+'px" xmlns="http://www.w3.org/2000/svg">';
   for(let i=0;i<n;i++) if(par[i]!==i){
     const a=L.pos[i],b=L.pos[par[i]],on=hl.has(i)&&hl.has(par[i]);
     s+='<line class="ed" pathLength="1" x1="'+a.x+'" y1="'+L.Y(a.d)+'" x2="'+b.x+'" y2="'+L.Y(b.d)+'" style="--d:'+i+';stroke:'+(on?'rgba(255,255,255,.95)':'var(--edge)')+'" stroke-width="'+(on?5.5:4)+'" stroke-linecap="round"/>';
@@ -72,7 +72,7 @@ function animForest(host,par,o){
   (function frame(now){
     const e=ease(Math.min(1,Math.max(0,now-t0)/TW));
     a.vb=[vbF[0]+(vbT[0]-vbF[0])*e,vbF[1]+(vbT[1]-vbF[1])*e];
-    a.svg.setAttribute('viewBox','0 0 '+a.vb[0]+' '+a.vb[1]);a.svg.style.maxWidth=Math.round(a.vb[0]*2)+'px';
+    a.svg.setAttribute('viewBox','0 0 '+a.vb[0]+' '+a.vb[1]);a.svg.style.maxWidth=Math.round(a.vb[0]*3.4)+'px';
     for(let i=0;i<n;i++){a.pos[i]={x:from[i].x+(tgt[i].x-from[i].x)*e,y:from[i].y+(tgt[i].y-from[i].y)*e};a.nn[i].setAttribute('transform','translate('+a.pos[i].x+','+a.pos[i].y+')');}
     for(let i=0;i<n;i++){const l=a.ln[i],p=par[i];
       if(p===i){l.style.opacity=0;continue;}

@@ -34,13 +34,13 @@
       </div>
       <div class="card" id="sbox">
         <h3>Operações</h3>
-        <div class="row"><code>find(</code><input type="number" id="fx" value="0" min="0"><code>)</code><button class="b p" id="bFind">find</button></div>
+        <div class="row"><code>find(</code><input aria-label="valor do find" type="number" id="fx" value="0" min="0"><code>)</code><button class="b p" id="bFind">find</button></div>
         <div class="hint">Sobe pelos pais até a raiz.</div>
-        <div class="row"><code>union(</code><input type="number" id="ua" value="0" min="0"><code>,</code><input type="number" id="ub" value="1" min="0"><code>)</code><button class="b p" id="bUnion">union</button></div>
+        <div class="row"><code>union(</code><input aria-label="primeiro valor do union" type="number" id="ua" value="0" min="0"><code>,</code><input aria-label="segundo valor do union" type="number" id="ub" value="1" min="0"><code>)</code><button class="b p" id="bUnion">union</button></div>
         <div class="hint">Junta os dois grupos.</div>
         <div class="sep"></div>
         <h3 class="h3b">Compressão</h3>
-        <input type="checkbox" id="oSize" checked hidden>
+        <input type="checkbox" id="oSize" aria-label="união por tamanho" checked hidden>
         <label><input type="checkbox" id="oComp" checked> Compressão de caminho</label>
         <div class="hint">Depois do find, o caminho todo aponta direto para a raiz.</div>
         <div class="sep"></div>
@@ -49,12 +49,12 @@
         <div class="hint">Monta o estado do slide 6, pronto para o find(7).</div>
         <div class="row sm"><button class="b" id="bRand">🎲 Exemplo aleatório</button><button class="b" id="bPause">⏸ Pausar</button><button class="b" id="bStop">■ Parar</button></div>
         <div class="row sm" id="rnd2"><button class="b" id="bBack">◀ Voltar</button><button class="b" id="bNext">Passar ▶</button></div>
-        <label class="spd">Velocidade <select id="spd"><option value="0.5">0,5× lento</option><option value="1" selected>1× normal</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4× rápido</option></select></label>
+        <label class="spd">Velocidade <select aria-label="velocidade" id="spd"><option value="0.5">0,5× lento</option><option value="1" selected>1× normal</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4× rápido</option></select></label>
         <div class="hint">Faz unions ao acaso, avisando cada um antes de fazer.</div>
         <div class="sep"></div>
         <h3 class="h3b">Histórico</h3>
         <div class="row sm"><button class="b" id="bUndo">↶ Desfazer</button><button class="b" id="bRedo">↷ Refazer</button></div>
-        <div class="row sm"><select id="n"></select> elementos <button class="b" id="bReset">Reiniciar</button></div>
+        <div class="row sm"><select aria-label="quantidade de elementos" id="n"></select> elementos <button class="b" id="bReset">Reiniciar</button></div>
       </div>
     </aside>
     <section class="mid">
@@ -67,7 +67,10 @@
         <div class="now" id="now" aria-live="polite"></div>
         <div class="view" id="view"><span>Mostrar</span><button data-v="both">Antes e depois</button><button data-v="after" class="on">Só o resultado</button></div>
         <div class="ba"><div class="pane"><h4 id="bTitle">Antes</h4><div id="bforest"></div><div id="barr"></div></div><div class="pane"><h4>Depois</h4><div id="forest"></div><div id="arr"></div></div></div>
-        <div class="hint leg"><span><i style="background:#FFC233;box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--fg)"></i>anel = raiz</span><span><i style="background:linear-gradient(90deg,#35D399,#5CC8FF)"></i>cor = grupo</span><span><i style="background:var(--ink);border:4px solid var(--fg)"></i><b style="color:#E79BFF">lilás</b> = caminho do find / raiz que vai para baixo · <b style="color:#8DF5C4">verde-claro</b> = raiz que fica · <b style="color:#FF2D55">vermelho</b> = raiz encontrada</span><span><i style="background:#FFC233;border-radius:5px"></i>amarelo no vetor = alterado</span></div>
+        <div class="leg2">
+          <div class="hint leg"><span><i style="background:#FFC233;box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--fg)"></i>anel branco = raiz</span><span><i style="background:linear-gradient(90deg,#35D399,#5CC8FF)"></i>cor = grupo</span><span><i style="background:#FFC233;border-radius:5px"></i>amarelo no vetor = alterado</span></div>
+          <div class="hint leg"><span><i class="rg" style="--c:#E79BFF"></i><b style="color:#E79BFF">lilás</b>: caminho do find / raiz que vai para baixo</span><span><i class="rg" style="--c:#8DF5C4"></i><b style="color:#8DF5C4">verde</b>: raiz que fica</span><span><i class="rg" style="--c:#FF2D55"></i><b style="color:#FF2D55">vermelho</b>: raiz encontrada</span></div>
+        </div>
       </div>
     </section>
     <aside class="card logc"><h3>Registro de passos</h3><div id="log"></div></aside>
@@ -86,7 +89,7 @@
         <button class="b p" id="kNext">Passar ▶</button>
         <button class="b" id="kAuto">▶ Automático</button>
         <button class="b" id="kReset">Reiniciar</button>
-        <label class="spd" style="margin:0 0 0 8px">Velocidade <select id="kspd"><option value="0.5">0,5× lento</option><option value="1" selected>1× normal</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4× rápido</option></select></label>
+        <label class="spd" style="margin:0 0 0 8px">Velocidade <select aria-label="velocidade" id="kspd"><option value="0.5">0,5× lento</option><option value="1" selected>1× normal</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4× rápido</option></select></label>
       </div>
       <div class="hint" style="text-align:center"><b>Dica:</b> clique numa aresta para decidir você mesmo, em qualquer ordem.</div>
       <div class="hint leg"><span><b class="lw">linha branca</b> = aceita</span><span class="lr">vermelho tracejado = rejeitada</span><span class="lb">azul tracejado = próxima</span></div>

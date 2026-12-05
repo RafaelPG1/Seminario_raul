@@ -112,7 +112,7 @@ body{overflow:hidden}
 .side .h3b{margin-top:12px;font-size:17px}.side .sep{margin-top:10px}
 .side .row{margin:6px 0}.side label{margin:6px 0}
 .side .hint{font-size:13px}
-.guide{height:auto;min-height:410px}
+.guide{height:auto;min-height:300px}
 .mid{display:flex;flex-direction:column;gap:12px}
 .mid .stats,.kt .stats{margin:0;grid-template-columns:repeat(3,1fr);gap:12px}
 .kt .stats{grid-template-columns:repeat(2,1fr)}
@@ -148,7 +148,7 @@ body{overflow:hidden}
 .mid .board{flex:1}
 .mid .ba{flex:1;align-content:center;margin-top:10px}
 .mid .pane{display:flex;flex-direction:column;justify-content:center}
-#forest svg,#bforest svg{max-height:max(200px,calc(var(--ws,900px) - 470px))}
+#forest svg,#bforest svg{max-height:max(220px,calc(var(--ws,900px) - 400px))}
 .mid .view{margin:10px 0 0}
 /* Kruskal */
 .kws{grid-template-columns:1.2fr 1fr 1fr}
@@ -184,6 +184,41 @@ table.k th{position:sticky;top:0;background:var(--card)}
 .board select option{color:#141A3D}
 .spd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:8px 0 0}
 .spd select,.side .spd select{width:auto;font:600 14px var(--body);padding:6px 10px}
+
+/* legibilidade com zoom .63: texto real >= ~11px */
+header .sub{font-size:18px}
+.tab{font-size:18px;padding:8px 20px}
+.hint,.side .hint,.kd .hint{font-size:18px}
+.leg{font-size:18px;gap:6px 22px}
+button.b,label,.now,.board .now{font-size:18px}#log{font-size:17px}code{font-size:.98em}
+table.k th{font-size:16px}table.k td{font-size:17px}
+.leg2{display:flex;flex-direction:column;gap:2px;margin-top:6px}.leg2 .leg{margin-top:4px}
+.leg i.rg{background:transparent;border:3px solid var(--c);width:18px;height:18px}
+.spd,.view,.view button,.spd select,.side .spd select{font-size:18px}
+table.arr,table.arr td.ix{font-size:18px}
+.pane table.arr,.pane table.arr td.ix{font-size:16px}
+.board .sub2,.gp,.stat,.row.sm,.gd,.ga{font-size:18px}
+/* celular: sem zoom, tudo empilhado */
+@media(max-width:760px){
+  html{zoom:1}
+  header{padding:12px 14px;gap:10px}header h1{font-size:26px}header .sub{font-size:13px}
+  .tabs{margin-left:0;width:100%;flex-wrap:wrap;gap:8px}.tab{flex:1 1 40%;padding:9px 10px;font-size:15px;text-align:center}.tab.back{margin-right:0;flex-basis:100%}
+  main{padding:10px 12px 20px}
+  .ba{grid-template-columns:1fr!important}
+  .stat b{font-size:28px}.stat{padding:8px 14px;font-size:13px}
+  .hint,.side .hint,.leg,.spd,.view,.view button,.spd select,.side .spd select,.board .sub2,.gp,.row.sm{font-size:14px}
+  .leg{gap:6px 14px}
+  #forest svg,#bforest svg{max-height:320px}
+  .kctl{flex-wrap:wrap}
+  table.k{font-size:14px}table.k th{font-size:12px}
+  .kd,.kscroll{overflow:visible}
+  button.b,.tab,.view button,input[type=number],select{min-height:40px}
+  #forest svg,#bforest svg{min-width:540px;max-width:none!important}
+  .pane table.arr,.pane table.arr td.ix,table.arr,table.arr td.ix{font-size:13px}.pane table.arr td,table.arr td{min-width:22px;height:28px;padding:0 2px}
+  .guide{min-height:0}
+  .side{margin:0;padding:0}
+  button.b,label,.now,.gd,.ga{font-size:16px}table.arr,table.arr td.ix{font-size:15px}
+}
 /* animações */
 .sec.on .card,.sec.on .stat{animation:rise .7s cubic-bezier(.2,.75,.2,1) both}
 .sec.on .grid>div:nth-child(2) .card,.sec.on .grid>div:nth-child(2) .stat{animation-delay:.12s}
