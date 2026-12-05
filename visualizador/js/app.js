@@ -455,7 +455,6 @@ $('#kReset').onclick=kReset;
 
 /* voltar aos slides: fecha esta aba se foi aberta pelos slides; senão vai até eles */
 const embutido=window.parent!==window;   /* aberto dentro dos slides (V) ou sozinho? */
-if(embutido)$('#home').style.display='none';
 /* dentro dos slides só fecha o painel; sozinho, é um link normal para a apresentação */
 $('#back').onclick=e=>{if(embutido){e.preventDefault();window.parent.postMessage({ufViz:'close'},'*');}};
 addEventListener('keydown',e=>{if(embutido&&e.key==='Escape'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();window.parent.postMessage({ufViz:'close'},'*');}});

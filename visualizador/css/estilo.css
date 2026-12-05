@@ -12,8 +12,7 @@ header h1 span{color:#FFC233}
 header .sub{font-size:15px;color:#B7BEE3;margin-top:6px}
 .tabs{display:flex;gap:10px;margin-left:auto}
 .tab{background:rgba(255,255,255,.1);color:#fff;border:0;padding:11px 24px;border-radius:99px;cursor:pointer;font:700 16px var(--disp);letter-spacing:-.01em;transition:background .2s}
-.tab.back{text-decoration:none;background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);margin-right:0}
-.tab.back+.tab.back{margin-right:14px}
+.tab.back{text-decoration:none;background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);margin-right:14px}
 .tab:hover{background:rgba(255,255,255,.2)}
 .tab.on{background:#FFC233;color:var(--ink)}
 .bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#FFC233,#FF7A59,#35D399,#FF8FB8,#5CC8FF,#A58CFF);background-size:100% 100%}
