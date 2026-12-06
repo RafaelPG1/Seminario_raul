@@ -107,7 +107,7 @@ const decos=[...document.querySelectorAll('.deco')].map(el=>{const d=DECO[el.dat
 
 /* navegação */
 (function(){
-const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.slide')],notes=document.getElementById('notes'),timer=document.getElementById('timer');
+const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.slide')],timer=document.getElementById('timer');
 const pad=n=>String(n).padStart(2,'0');let cur=0;
 const REV='h1,.lede,h2,.ops,.q,.s2g .stmt,.qrow,.s4g .s4c,.defs p,.key2,.ap,.minis p,.qa>div,.tr,.key,.ls p,.st,.col,.cmp>*,.bars .br,.hero,.s7-r h3,.s7-r p,.uc>div,.dm>div,.tool,.use>div,.band>div,.stmt,.note,.tm,.cv-f .in,.s3-l,.s8-r>*,#coverViz';
 function reveal(s){const els=[...s.querySelectorAll(REV)];els.forEach(e=>e.classList.remove('rv'));void s.offsetWidth;els.forEach((e,i)=>{e.style.setProperty('--i',i);e.classList.add('rv')});}
@@ -135,7 +135,6 @@ function go(i){
   if(i>=S.length)return; /* último slide: → não faz nada (evita piscar) */
   i=Math.max(0,i); /* primeiro slide: ← reinicia a animação */
   S[cur].classList.remove('on');cur=i;S[cur].classList.add('on');vzShow();
-  notes.innerHTML='<b>Notas do slide '+(cur+1)+':</b> '+(S[cur].dataset.notes||'—');
   reveal(S[cur]);
   if(cur===0)cover.play();else cover.stop();
   decos.forEach(d=>d.slide===S[cur]?d.f.play():d.f.stop());
@@ -144,14 +143,14 @@ function go(i){
 }
 let t0=null,tid=null;
 function tick(){const s=Math.floor((Date.now()-t0)/1000);timer.textContent=pad(Math.floor(s/60))+':'+pad(s%60);timer.style.color=s>=900?'#FF8A6B':'#FFC233';}
-function openViz(){location.href='../visualizador/visualizador.html'}
+const vzUrl=()=>document.getElementById('vz').href.split('?')[0]+'?s='+(cur+1);
+function openViz(){location.href=vzUrl()}
 addEventListener('keydown',e=>{const k=e.key;
  if(e.repeat&&(k.startsWith('Arrow')||k==='PageUp'||k==='PageDown'))return;
  if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='ArrowDown'||k==='Enter'){go(cur+1);e.preventDefault()}
  else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||k==='Backspace'){go(cur-1);e.preventDefault()}
  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
- else if(k==='v'||k==='V'){if(e.ctrlKey||e.metaKey){e.preventDefault();if(!window.open(document.getElementById('vz').href,'_blank'))openViz();}else openViz();}
- else if(k==='n'||k==='N')notes.classList.toggle('on');
+ else if(k==='v'||k==='V'){if(e.ctrlKey||e.metaKey){e.preventDefault();if(!window.open(vzUrl(),'_blank'))openViz();}else openViz();}
  else if(k==='t'||k==='T'){if(!tid){t0=Date.now();tick();tid=setInterval(tick,500);timer.classList.add('on');}else{clearInterval(tid);tid=null;timer.classList.remove('on');}}
  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}});
 document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);

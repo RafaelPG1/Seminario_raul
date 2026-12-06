@@ -513,6 +513,8 @@ $('#kReset').onclick=kReset;
 
 /* voltar aos slides: fecha esta aba se foi aberta pelos slides; senão vai até eles */
 /* Esc = voltar aos slides (o link acima é um link normal para a apresentação) */
+/* volta ao slide de onde veio (?s=N); sem isso, ao slide 9 */
+(function(){const m=/[?&]s=(\d+)/.exec(location.search),b=document.getElementById('back');if(m&&b)b.href=b.href.replace(/#\d+$/,'#'+m[1]);})();
 addEventListener('keydown',e=>{if((e.key==='Escape'||((e.key==='v'||e.key==='V')&&!e.ctrlKey&&!e.metaKey&&!e.altKey))&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))location.href=$('#back').href;});
 /* ---------- abas ---------- */
 document.querySelectorAll('.tab[data-t]').forEach(t=>t.onclick=()=>setMode(t.dataset.t));
