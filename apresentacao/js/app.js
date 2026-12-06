@@ -150,7 +150,7 @@ addEventListener('keydown',e=>{const k=e.key;
  if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='ArrowDown'||k==='Enter'){go(cur+1);e.preventDefault()}
  else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||k==='Backspace'){go(cur-1);e.preventDefault()}
  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
- else if(k==='v'||k==='V')openViz();
+ else if(k==='v'||k==='V'){if(e.ctrlKey||e.metaKey){e.preventDefault();if(!window.open(document.getElementById('vz').href,'_blank'))openViz();}else openViz();}
  else if(k==='n'||k==='N')notes.classList.toggle('on');
  else if(k==='t'||k==='T'){if(!tid){t0=Date.now();tick();tid=setInterval(tick,500);timer.classList.add('on');}else{clearInterval(tid);tid=null;timer.classList.remove('on');}}
  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}});

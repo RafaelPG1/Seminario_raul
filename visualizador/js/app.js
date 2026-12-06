@@ -513,7 +513,7 @@ $('#kReset').onclick=kReset;
 
 /* voltar aos slides: fecha esta aba se foi aberta pelos slides; senão vai até eles */
 /* Esc = voltar aos slides (o link acima é um link normal para a apresentação) */
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))location.href=$('#back').href;});
+addEventListener('keydown',e=>{if((e.key==='Escape'||((e.key==='v'||e.key==='V')&&!e.ctrlKey&&!e.metaKey&&!e.altKey))&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))location.href=$('#back').href;});
 /* ---------- abas ---------- */
 document.querySelectorAll('.tab[data-t]').forEach(t=>t.onclick=()=>setMode(t.dataset.t));
 
