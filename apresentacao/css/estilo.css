@@ -13,6 +13,7 @@ p,h1,h2,h3,ul,ol{margin:0}
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 .vz.pill{display:block;right:auto;left:50%;top:auto;bottom:12px;transform:translateX(-50%);width:auto;border-radius:99px;padding:7px 16px;font-size:13px}.vz.pill small{display:none}
 @media(hover:none){.nav{opacity:.7}}
+#idle{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:25;max-width:92vw;background:#141A3D;color:#fff;border:2px solid #FFC233;border-radius:16px;padding:12px 20px;font:600 16px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px #0008;display:none}#idle.on{display:block}
 #fmt{position:fixed;top:6px;right:6px;z-index:20;border:0;border-radius:99px;padding:4px 10px;background:rgba(120,125,170,.5);color:#fff;font:600 11px system-ui,sans-serif}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:var(--ink)}
 .slide{position:absolute;inset:0;padding:84px 112px 130px;display:flex;flex-direction:column;gap:40px;background:var(--bg);color:var(--fg);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
@@ -264,5 +265,5 @@ h1{font-family:var(--disp);font-weight:800;font-size:214px;line-height:.86;lette
  html,body{position:static;overflow:visible;height:auto;background:#fff}
  #stage{position:static;transform:none!important;height:auto;overflow:visible}
  .slide{position:relative;opacity:1!important;visibility:visible!important;height:1080px;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .nav,.notes,.timer,.vz,.vz.pill,#fmt{display:none!important}
+ .nav,.notes,.timer,.vz,.vz.pill,#fmt,#idle{display:none!important}
 }

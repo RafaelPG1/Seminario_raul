@@ -157,9 +157,19 @@ addEventListener('keydown',e=>{const k=e.key;
 document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
 let x0=null,y0=null;addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY});
 addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],d=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(d)>60&&Math.abs(d)>Math.abs(dy)*1.5)go(cur+(d<0?1:-1));x0=null});
-/* 10 min sem mexer: volta ao slide 1 */
-let idleT=0;const bump=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(cur!==0)go(0)},600000)};
-['keydown','pointerdown','pointermove','touchstart','wheel'].forEach(ev=>addEventListener(ev,bump,{passive:true}));bump();
+/* 10 min sem mexer (mesmo com a aba em segundo plano): aviso no último minuto e volta ao slide 1 */
+let last=Date.now();const IDLE=600000,WARN=60000,idleEl=document.getElementById('idle');
+const bump=()=>{last=Date.now();idleEl.classList.remove('on')};
+['keydown','pointerdown','pointermove','touchstart','wheel'].forEach(ev=>addEventListener(ev,bump,{passive:true}));
+function idleCheck(){
+  if(cur===0){idleEl.classList.remove('on');return}
+  const left=IDLE-(Date.now()-last);
+  if(left<=0){go(0);bump();}
+  else if(left<=WARN){idleEl.textContent='Sem atividade: voltando ao slide 1 em '+Math.ceil(left/1000)+' s. Mova o mouse ou toque na tela para ficar aqui.';idleEl.classList.add('on');}
+  else idleEl.classList.remove('on');
+}
+setInterval(idleCheck,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck();});
 document.body.classList.add('init');let saved=0;try{saved=parseInt(sessionStorage.getItem('uf-slide'),10)}catch(e){}
 go((parseInt(location.hash.slice(1),10)||saved||1)-1);
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('init')));
