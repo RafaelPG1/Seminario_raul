@@ -149,11 +149,11 @@
 
 <!-- 8 APLICAÇÕES · Rafael -->
 <section class="slide light s8n" data-who="Rafael|#FF8FB8">
-  <h2>A pergunta é sempre: já estão ligados?</h2>
+  <h2>Union-Find na prática</h2>
   <div class="apps">
     <div class="ap">
       <h3>Algoritmo de Kruskal</h3>
-      <p>Árvore geradora mínima: percorre as arestas da mais barata à mais cara e aceita só a que liga grupos diferentes.</p>
+      <p>Liga todas as cidades gastando o mínimo. Começa pela ligação mais barata e só aceita se as duas pontas ainda não estão ligadas.</p>
       <div class="kr">
         <svg viewBox="0 0 650 290" style="width:100%;height:auto" font-family="Hanken Grotesk,sans-serif">
           <g stroke-linecap="round" style="stroke:var(--fg)">
@@ -169,27 +169,26 @@
         </svg>
         <div class="krr">
           <div class="chips"><span class="chip a">1</span><span class="chip a">2</span><span class="chip a">3</span><span class="chip x">4</span><span class="chip a">5</span><span class="chip x">6</span><span class="chip a">7</span><span class="chip x">8</span></div>
-          <div class="cap">Pesos em ordem: <b>5 aceitas</b>, <b class="bad">3 rejeitadas</b>, peso total <b>18</b>. No fim, uma só raiz.</div>
-          <div class="prop">Mesma raiz nas pontas = a aresta fecharia um ciclo.</div>
+          <div class="cap"><b>5 aceitas</b>, <b class="bad">3 rejeitadas</b>, custo total <b>18</b>. No fim, uma só raiz.</div>
+          <div class="prop">Mesma raiz nas pontas = já ligadas = rejeita.</div>
         </div>
       </div>
     </div>
     <div class="ap">
       <h3>Componentes conexas</h3>
-      <p>Para cada ligação, <code>union</code>. No fim, cada raiz é uma componente. O contador começa em n e cai 1 a cada união que juntou.</p>
+      <p>Componente é cada grupo de pontos ligados entre si. Quantos grupos sobram depois de todas as ligações?</p>
       <svg viewBox="0 0 520 250" style="width:100%;height:auto" font-family="Hanken Grotesk,sans-serif">
         <g stroke-linecap="round" stroke-width="7" style="stroke:var(--fg)"><line x1="60" y1="125" x2="150" y2="45"/><line x1="150" y1="45" x2="150" y2="205"/><line x1="300" y1="60" x2="420" y2="60"/><line x1="300" y1="190" x2="420" y2="190"/></g>
         <line x1="150" y1="205" x2="60" y2="125" stroke-width="4" stroke-dasharray="9 9" stroke-linecap="round" style="stroke:var(--bad)"/>
         <g class="nt" font-size="24"><circle cx="60" cy="125" r="26" fill="#FFC233"/><circle cx="150" cy="45" r="26" fill="#FFC233"/><circle cx="150" cy="205" r="26" fill="#FFC233"/><circle cx="300" cy="60" r="26" fill="#FF8FB8"/><circle cx="420" cy="60" r="26" fill="#FF8FB8"/><circle cx="300" cy="190" r="26" fill="#A58CFF"/><circle cx="420" cy="190" r="26" fill="#A58CFF"/></g>
         <g class="nt" font-size="24"><text x="60" y="133">0</text><text x="150" y="53">1</text><text x="150" y="213">2</text><text x="300" y="68">3</text><text x="420" y="68">4</text><text x="300" y="198">5</text><text x="420" y="198">6</text></g>
       </svg>
-      <div class="chips"><span class="chip a">7 grupos</span><span class="chip a">→ 3 componentes</span><span class="chip x">(2,0) fecha ciclo</span></div>
-      <div class="prop">Cada raiz = uma componente.</div>
+      <div class="chips"><span class="chip a">começa com 7</span><span class="chip a">→ 3 componentes</span><span class="chip x">(2,0) rejeitada</span></div>
+      <div class="prop">Cada ligação que junta dois grupos tira 1.</div>
     </div>
   </div>
   <div class="minis">
-    <p><b>Percolação:</b> com um nó virtual no topo e outro na base, <code>find(topo) = find(base)</code> diz se a água atravessa a grade.</p>
-    <p><b>Equações de igualdade:</b> <code>a==b</code> vira <code>union</code>. Um <code>a!=b</code> com a mesma raiz é contradição.</p>
+    <p style="grid-column:1/-1"><b>Também serve para:</b> percolação (a água atravessa a grade?) e equações de igualdade (<code>a==b</code>).</p>
   </div>
   <div class="deco" data-d="b" style="right:112px;top:34px;width:240px"></div>
 </section>
@@ -208,10 +207,10 @@
 
 <!-- 10 FECHAMENTO · Rafael -->
 <section class="slide light s10" id="fim" data-who="Rafael|#FF8FB8">
-  <h2>Quase constante, sem desfazer nem listar</h2>
+  <h2>Quando usar o Union-Find</h2>
   <div class="use">
-    <div style="--c:var(--ok)"><h3>Use quando</h3><p>Os grupos só se fundem, há muitas perguntas “mesmo grupo?” e as ligações chegam aos poucos.</p></div>
-    <div style="--c:var(--bad)"><h3>Não use quando</h3><p>Precisa remover ou desfazer uniões, listar os membros de um grupo ou achar o caminho entre dois elementos. Para caminho, BFS ou DFS.</p></div>
+    <div style="--c:var(--ok)"><h3>Use quando</h3><p>Os grupos só crescem, juntando uns com os outros, e você precisa perguntar muitas vezes: estes dois estão no mesmo grupo?</p></div>
+    <div style="--c:var(--bad)"><h3>Não use quando</h3><p>Precisa desfazer uma junção, listar quem está em cada grupo ou descobrir o caminho entre dois pontos.</p></div>
   </div>
   <div class="band">
     <div><h3>Uso de IA</h3><p>Claude (Anthropic): estudo do tema, documentação de apoio, organização do roteiro e construção dos slides em HTML e do visualizador interativo.</p></div>
