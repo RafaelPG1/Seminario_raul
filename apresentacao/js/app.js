@@ -145,8 +145,17 @@ let t0=null,tid=null;
 function tick(){const s=Math.floor((Date.now()-t0)/1000);timer.textContent=pad(Math.floor(s/60))+':'+pad(s%60);timer.style.color=s>=900?'#FF8A6B':'#FFC233';}
 const vzUrl=()=>document.getElementById('vz').href.split('?')[0]+'?s='+(cur+1);
 function openViz(){location.href=vzUrl()}
+let rep=0;
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10);if(n>=1&&n<=S.length&&n-1!==cur)go(n-1)});
 addEventListener('keydown',e=>{const k=e.key;
- if(e.repeat&&(k.startsWith('Arrow')||k==='PageUp'||k==='PageDown'))return;
+ if(k==='ArrowRight'||k==='ArrowLeft'){
+  const now=Date.now();
+  if(e.repeat){ /* segurar a seta: avança 1 slide a cada 600 ms, sem piscar nas pontas */
+   e.preventDefault();
+   if(now-rep<600||(k==='ArrowLeft'&&cur===0)||(k==='ArrowRight'&&cur===S.length-1))return;
+  }
+  rep=now;
+ } else if(e.repeat&&(k.startsWith('Arrow')||k==='PageUp'||k==='PageDown'))return;
  if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='ArrowDown'||k==='Enter'){go(cur+1);e.preventDefault()}
  else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||k==='Backspace'){go(cur-1);e.preventDefault()}
  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
